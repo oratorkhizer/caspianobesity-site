@@ -284,6 +284,39 @@ footer a{color:#c9d3a8}
   for (var r = 0; r < rows.length; r++) wire(rows[r], rows[r].getAttribute("data-key"));
   wire(npsWrap, "nps");
 
+  // Answers are kept on this phone as they are tapped, so a bad network, a
+  // reload or a closed tab never makes a doctor fill the form again. Cleared
+  // once the server has the feedback.
+  var DRAFT = "caspian_feedback_draft", TEXTS = ["module", "role", "most_useful", "improve", "future_topic", "respondent_name"];
+  function draftSave() {
+    try {
+      var d = { at: Date.now(), answers: answers, can_quote: document.getElementById("can_quote").checked };
+      TEXTS.forEach(function(id){ var e = document.getElementById(id); if (e) d[id] = e.value; });
+      localStorage.setItem(DRAFT, JSON.stringify(d));
+    } catch (e) {}
+  }
+  function press(container, v) {
+    var sibs = container.querySelectorAll("button");
+    for (var i = 0; i < sibs.length; i++) sibs[i].setAttribute("aria-pressed", sibs[i].getAttribute("data-v") === String(v) ? "true" : "false");
+  }
+  (function draftRestore() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch (e) {}
+    if (!d || !d.at || Date.now() - d.at > 3 * 864e5) return;
+    TEXTS.forEach(function(id){ var e = document.getElementById(id); if (e && d[id] != null && d[id] !== "") e.value = d[id]; });
+    document.getElementById("can_quote").checked = !!d.can_quote;
+    var a = d.answers || {};
+    Object.keys(a).forEach(function(k){
+      answers[k] = a[k];
+      if (k === "nps") press(npsWrap, a[k]);
+      else if (k === "format_pref") press(fmtWrap, a[k]);
+      else { var c = scales.querySelector('[data-key="' + k + '"]'); if (c) press(c, a[k]); }
+    });
+  })();
+  document.getElementById("formview").addEventListener("click", function(){ setTimeout(draftSave, 0); });
+  document.getElementById("formview").addEventListener("input", draftSave);
+  document.getElementById("formview").addEventListener("change", draftSave);
+
   var params = new URLSearchParams(window.location.search);
   var m = parseInt(params.get("m"), 10);
   if (m >= 1 && m <= 12) document.getElementById("module").value = String(m);
@@ -348,11 +381,17 @@ footer a{color:#c9d3a8}
     (guard ? guard.take() : Promise.resolve("")).then(function(token){
       row.turnstile = token;
       row.ms = guard ? guard.ms() : undefined;
+      try { if (window.CaspianForms) window.CaspianForms.save(document.getElementById("formview"), "feedback"); } catch (e) {}
+      // Give up after 20 seconds so a stuck network shows the retry message
+      // instead of "Sending..." for ever.
+      var ac = window.AbortController ? new AbortController() : null;
+      var tm = ac ? setTimeout(function(){ ac.abort(); }, 20000) : null;
       return fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(row)
-      });
+        body: JSON.stringify(row),
+        signal: ac ? ac.signal : undefined
+      }).then(function(res){ clearTimeout(tm); return res; }, function(e){ clearTimeout(tm); throw e; });
     }).then(function(res){
       if (!res.ok) {
         return res.json().catch(function(){ return {}; }).then(function(j){
@@ -361,6 +400,7 @@ footer a{color:#c9d3a8}
           throw e;
         });
       }
+      try { localStorage.removeItem(DRAFT); } catch (e) {}
       document.getElementById("formview").hidden = true;
       document.getElementById("doneview").hidden = false;
       window.scrollTo(0, 0);

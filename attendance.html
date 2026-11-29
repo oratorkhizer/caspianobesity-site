@@ -40,6 +40,8 @@ input:focus,select:focus{outline:none;border-color:#4f5d2f;box-shadow:0 0 0 3px 
 .bar .sp{flex:1}
 .saved{font-size:.8rem;font-weight:600;color:#2f5d3a;opacity:0;transition:opacity .2s}
 .saved.on{opacity:1}
+#netbar{background:#B3261E;color:#fff;font-size:.85rem;font-weight:600;border-radius:9px;padding:9px 12px;margin:12px 0 0;cursor:pointer}
+li.d .ns{flex:none;font-size:.7rem;font-weight:700;background:#B3261E;color:#fff;border-radius:999px;padding:2px 8px}
 ul.roll{list-style:none;margin-top:6px}
 li.d{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3e9f0;border-radius:11px;padding:12px 14px;margin-bottom:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 li.d.on{border-color:#2f5d3a;background:#f4faf5}
@@ -94,6 +96,7 @@ td.nm{font-weight:600;color:#14202e}
         <label class="fl" for="q">Find a name</label>
         <input id="q" type="text" placeholder="Start typing..." autocomplete="off"/>
       </div>
+      <div id="netbar" role="alert" hidden></div>
       <div class="bar"><span class="n" id="count">0</span><span class="of" id="ofn"></span><span class="sp"></span><span class="saved" id="saved">Saved</span></div>
       <ul class="roll" id="roll"></ul>
       <div class="hint">The <b>B2</b> button records that the doctor sat this module with a later batch. Use it for the twelve who will take Module 1 with Batch 2.</div>
@@ -120,9 +123,14 @@ td.nm{font-weight:600;color:#14202e}
   function markMap(){var o={};marks.forEach(function(x){if(x.present)o[markKey(x.module_no,x.application_id)]=x;});return o;}
   function name(d){return ((d.salutation?d.salutation+" ":"")+(d.full_name||"")).trim();}
 
+  // Every call gives up after 20 seconds, so one stuck request on a bad network
+  // cannot leave the register hanging with nothing on screen.
   function post(payload){
-    return fetch("/api/attendance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Something went wrong.");return j;});});
+    var ac=window.AbortController?new AbortController():null, tm=ac?setTimeout(function(){ac.abort();},20000):null;
+    return fetch("/api/attendance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:ac?ac.signal:undefined})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.error||"The server did not answer properly.");e.status=r.status;throw e;}return j;});},
+        function(e){var x=new Error(e&&e.name==="AbortError"?"The server took too long to answer.":"No internet.");x.status=0;throw x;})
+      .then(function(j){clearTimeout(tm);return j;},function(e){clearTimeout(tm);throw e;});
   }
   function absorb(j){
     roster=j.roster||[]; marks=j.marks||[]; modules=j.modules||[];
@@ -136,10 +144,10 @@ td.nm{font-weight:600;color:#14202e}
     if(!p)return;
     post({key:p}).then(function(j){
       key=p; try{sessionStorage.setItem("caspian_admin_key",p);}catch(e){}
-      absorb(j);
+      absorb(j); restoreUnsent();
       document.getElementById("gate").style.display="none";
       document.getElementById("app").style.display="block";
-      buildModules(); render();
+      buildModules(); render(); if(Object.keys(queue).length) flushSoon();
     }).catch(function(e){err.textContent=e.message;err.style.display="block";});
   });
   document.getElementById("pass").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("signin").click();});
@@ -176,6 +184,7 @@ td.nm{font-weight:600;color:#14202e}
          '<span class="tick">&#10003;</span>'+
          '<span class="who"><span class="nm">'+esc(name(d))+'</span>'+
          '<span class="mt">'+esc([d.specialty,d.city].filter(Boolean).join(" · "))+'</span></span>'+
+         (queue[markKey(cur,d.id)]?'<span class="ns">Not saved yet</span>':"")+
          (on?'<button class="bt'+(b2?" b2":"")+'" data-b2="'+d.id+'" type="button">'+(b2?"B"+m.sat_with_batch:"B1")+'</button>':"")+
          '</li>';
     });
@@ -206,31 +215,61 @@ td.nm{font-weight:600;color:#14202e}
     var mm=markMap(), on=!!mm[markKey(cur,id)];
     localMark(cur,id,!on,1);
     queue[markKey(cur,id)]={module_no:cur,application_id:id,present:!on,sat_with_batch:1};
-    render(); flushSoon();
+    keepUnsent(); render(); flushSoon();
   }
   function cycleBatch(id){
     var mm=markMap(), m=mm[markKey(cur,id)]; if(!m)return;
     var b=(m.sat_with_batch||1)>=2?1:2;
     localMark(cur,id,true,b);
     queue[markKey(cur,id)]={module_no:cur,application_id:id,present:true,sat_with_batch:b};
-    render(); flushSoon();
+    keepUnsent(); render(); flushSoon();
   }
 
+  // Marks that have not reached the server stay in the queue, and a copy is kept
+  // on this device, so a failed save, a reload or a closed tab never loses them.
+  // They are sent again by themselves (every 15 s, and when the internet is back).
+  var UNSENT_KEY="caspian_att_unsent", inflight=false, failMsg="", retryT=null;
+  function unsentN(){return Object.keys(queue).length;}
+  function keepUnsent(){try{unsentN()?localStorage.setItem(UNSENT_KEY,JSON.stringify(queue)):localStorage.removeItem(UNSENT_KEY);}catch(e){}}
+  function reapply(){Object.keys(queue).forEach(function(k){var q=queue[k];localMark(q.module_no,q.application_id,q.present,q.sat_with_batch);});}
+  function restoreUnsent(){
+    var u={}; try{u=JSON.parse(localStorage.getItem(UNSENT_KEY)||"{}")||{};}catch(e){u={};}
+    Object.keys(u).forEach(function(k){var q=u[k];if(q&&q.application_id&&q.module_no&&!queue[k])queue[k]=q;});
+    reapply();
+  }
+  function netbar(){
+    var n=document.getElementById("netbar"), k=unsentN();
+    if(!failMsg||!k){n.hidden=true;return;}
+    n.hidden=false;
+    n.textContent="Not connected · "+k+" mark"+(k>1?"s":"")+" not saved yet · keep this page open, they save by themselves when the internet is back (tap to try now). "+failMsg;
+  }
+  document.getElementById("netbar").addEventListener("click",function(){flush();});
+  window.addEventListener("online",function(){flush();});
   function flushSoon(){ clearTimeout(timer); timer=setTimeout(flush,600); }
   function flush(){
-    var batch=Object.keys(queue).map(function(k){return queue[k];});
-    if(!batch.length)return;
-    queue={};
-    post({key:key,marks:batch}).then(function(j){
-      absorb(j); render();
-      var el=document.getElementById("saved"); el.classList.add("on");
+    clearTimeout(retryT);
+    var keys=Object.keys(queue);
+    if(!keys.length||inflight||!key){netbar();return;}
+    var sent={}; keys.forEach(function(k){sent[k]=queue[k];});
+    inflight=true;
+    post({key:key,marks:keys.map(function(k){return sent[k];})}).then(function(j){
+      inflight=false; failMsg="";
+      // A mark changed again while this was being sent stays queued.
+      keys.forEach(function(k){if(queue[k]===sent[k])delete queue[k];});
+      keepUnsent(); absorb(j); reapply(); render(); netbar();
+      var el=document.getElementById("saved"); el.textContent="Saved"; el.style.color=""; el.classList.add("on");
       setTimeout(function(){el.classList.remove("on");},1200);
+      if(unsentN()) flushSoon();
     }).catch(function(e){
-      var el=document.getElementById("saved"); el.textContent="Not saved: "+e.message;
+      inflight=false;
+      failMsg=e.status===401?"The passcode was not accepted: reload and sign in again, the marks are kept on this device.":(e.message||"");
+      keepUnsent(); render(); netbar();
+      var el=document.getElementById("saved"); el.textContent="Not saved yet";
       el.style.color="#8d2b22"; el.classList.add("on");
+      retryT=setTimeout(flush,15000);
     });
   }
-  window.addEventListener("beforeunload",function(){ if(Object.keys(queue).length) flush(); });
+  window.addEventListener("beforeunload",function(e){ keepUnsent(); if(unsentN()){ flush(); e.preventDefault(); e.returnValue=""; } });
 
   // ---- eligibility ----
   function renderElig(){
