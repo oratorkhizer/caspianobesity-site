@@ -372,12 +372,62 @@ function askRounds(){
  }catch(e){}
 }
 
+/* Every call gives up after 20 seconds, so a stuck network never leaves the
+   doctor looking at "Please wait" for ever. */
+function fetchT(u,opt,ms){
+ var ac=window.AbortController?new AbortController():null, t=ac?setTimeout(function(){ac.abort();},ms||20000):null;
+ if(ac) opt.signal=ac.signal;
+ return fetch(u,opt).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});
+}
+
+/* Once Razorpay says the money has gone, that answer is kept in this browser
+   until our server has confirmed it. A slow or broken network then can never
+   leave the doctor thinking the payment failed, or tempt a second payment:
+   the Pay button stays locked, the check is tried again by itself, and a
+   reload picks it up again. */
+var PAY_KEY='caspian_pay_pending';
+function payPendingRead(){ try{ var p=JSON.parse(localStorage.getItem(PAY_KEY)||'null'); if(p&&p.resp&&Date.now()-p.at<14*864e5) return p; }catch(e){} return null; }
+function payPendingClear(){ try{ localStorage.removeItem(PAY_KEY); }catch(e){} }
+var payTimer=null;
+function verifyPaid(resp,tries){
+ clearTimeout(payTimer);
+ tries=tries||0;
+ try{ localStorage.setItem(PAY_KEY, JSON.stringify({resp:resp, appId:appId, rounds:roundsAsked, at:Date.now()})); }catch(e){}
+ busy(true); el('next').textContent='Confirming your payment…';
+ setMsg('Payment received by Razorpay. Confirming it with our office… please keep this page open and do not pay again.','ok');
+ fetchT('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)})
+  .then(function(r){ return r.json().catch(function(){return null;}).then(function(v){return {status:r.status,v:v};}); })
+  .then(function(x){
+   if(x.v&&x.v.verified){ payPendingClear(); draftClear(); window.location.href=thanksUrl('paid'); return; }
+   if(x.status===400&&x.v&&x.v.verified===false){
+    // The server looked and the payment signature did not match: a real answer, not a network problem.
+    payPendingClear(); busy(false); setMsg('Could not verify payment. If money was deducted, WhatsApp +91 89784 54547.','bad'); return;
+   }
+   throw new Error('no answer');
+  })
+  .catch(function(){
+   tries++;
+   if(tries<4){ payTimer=setTimeout(function(){ verifyPaid(resp,tries); }, 3000*tries); return; }
+   payStuck(resp);
+  });
+}
+function payStuck(resp){
+ busy(true); el('next').textContent='Payment received, confirming…';
+ var m=el('pmsg'); m.style.display='block'; m.style.color='var(--bad)';
+ m.innerHTML='Your payment reached Razorpay, but we could not confirm it yet because the internet is slow or down. <b>Please do not pay again.</b> '+
+  'Keep this page open: it tries again by itself. <a href="#" id="payRetry">Try confirming now</a>, or WhatsApp +91 89784 54547 with your payment ID '+
+  String(resp&&resp.razorpay_payment_id||'').replace(/[^A-Za-z0-9_]/g,'')+'.';
+ var a=el('payRetry'); if(a) a.addEventListener('click',function(ev){ ev.preventDefault(); verifyPaid(resp,0); });
+ payTimer=setTimeout(function(){ verifyPaid(resp,3); }, 30000);
+}
+window.addEventListener('online',function(){ var p=payPendingRead(); if(p) verifyPaid(p.resp,3); });
+
 function submitAll(){
  busy(true); setMsg('Saving your application…','ok'); el('e5').textContent='';
  (guard?guard.take():Promise.resolve(''))
   .then(function(token){
    var body=collect(); body.turnstile=token; body.ms=guard?guard.ms():undefined; body.website=val('website');
-   return fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   return fetchT('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   })
   .then(function(r){return r.json();})
   .then(function(res){
@@ -404,13 +454,13 @@ function submitAll(){
 function startPayment(){
  setMsg('Starting secure checkout…','ok');
  var code=(val('promo')||'').trim();
- fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({promo:code,appId:appId,currency:'INR',receipt:'caspian_app_'+appId.slice(0,8)})})
+ fetchT('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({promo:code,appId:appId,currency:'INR',receipt:'caspian_app_'+appId.slice(0,8)})})
   .then(function(r){return r.json();})
   .then(function(o){
    if(!o){ busy(false); setMsg('Could not start payment. WhatsApp +91 89784 54547.','bad'); return; }
    if(o.promo&&o.promo.code&&!o.promo.applied){ setMsg((o.promo.error||'Code not valid')+', continuing at full fee.','bad'); }
    if(o.free){ // complimentary seat
-    fetch('/api/redeem-free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({promo:code,appId:appId,email:val('email')})})
+    fetchT('/api/redeem-free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({promo:code,appId:appId,email:val('email')})})
      .then(function(r){return r.json();})
      .then(function(v){ if(v&&v.ok){ draftClear(); window.location.href=thanksUrl('free'); } else { busy(false); setMsg((v&&v.error)||'That code could not be used.','bad'); } })
      .catch(function(){ busy(false); setMsg('Could not confirm the complimentary seat.','bad'); });
@@ -423,11 +473,7 @@ function startPayment(){
     image:'/favicon.svg', prefill:{name:val('full_name'),email:val('email'),contact:val('phone')},
     notes:{ appId:appId, city:val('city') }, theme:{color:'#4f5d2f'},
     handler:function(resp){
-     setMsg('Verifying payment…','ok');
-     fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)})
-      .then(function(r){return r.json();})
-      .then(function(v){ if(v&&v.verified){ draftClear(); window.location.href=thanksUrl('paid'); } else { busy(false); setMsg('Could not verify payment. If money was deducted, WhatsApp +91 89784 54547.','bad'); } })
-      .catch(function(){ busy(false); setMsg('Payment made but verification failed. WhatsApp +91 89784 54547.','bad'); });
+     verifyPaid(resp,0);
     },
     modal:{ ondismiss:function(){ busy(false); setMsg('Checkout closed. Your application is saved, you can pay again.','bad'); } }
    });
@@ -437,6 +483,14 @@ function startPayment(){
   .catch(function(){ busy(false); setMsg('Network error starting payment.','bad'); });
 }
 preview(); showStep();
+(function resumePay(){
+ var p=payPendingRead(); if(!p) return;
+ // A payment from an earlier visit is still waiting for our confirmation: go
+ // straight to it rather than offering the Pay button again.
+ appId=p.appId||appId; roundsAsked=!!p.rounds;
+ var d=draftRead(); if(d){ el('resume').hidden=true; draftRestore(d); }
+ step=LAST; showStep(); verifyPaid(p.resp,0);
+})();
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src=https://www.caspianhealthcare.in/forms-capture.js defer></script>

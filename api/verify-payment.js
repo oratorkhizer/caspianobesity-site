@@ -26,16 +26,22 @@ async function claimPromo(code, order, email) {
     /* best-effort; never block a genuine payment on this */
   }
 }
+// Returns true only when this call is the one that marked the seat paid. The
+// browser now retries verification on a bad network, so the same payment can
+// arrive here more than once; the team email goes out only the first time.
 async function markApplicationPaid(appId, paymentId, code) {
-  if (!SB_URL || !SB_KEY || !appId) return;
+  if (!SB_URL || !SB_KEY || !appId) return true;
   try {
-    await fetch(`${SB_URL}/rest/v1/applications?id=eq.${encodeURIComponent(appId)}`, {
+    const r = await fetch(`${SB_URL}/rest/v1/applications?id=eq.${encodeURIComponent(appId)}&status=neq.paid`, {
       method: "PATCH",
-      headers: sbHeaders(),
+      headers: Object.assign(sbHeaders(), { Prefer: "return=representation" }),
       body: JSON.stringify({ status: "paid", payment_id: paymentId || null, promo_code: code || null }),
     });
+    if (!r.ok) return true;
+    const rows = await r.json().catch(() => null);
+    return !Array.isArray(rows) || rows.length > 0;
   } catch {
-    /* best-effort */
+    return true; /* best-effort: when unsure, still tell the team */
   }
 }
 
@@ -124,8 +130,8 @@ export default async function handler(req, res) {
       const code = order && order.notes && order.notes.promo;
       const appId = order && order.notes && order.notes.appId;
       if (code) await claimPromo(String(code), razorpay_payment_id, null);
-      if (appId) await markApplicationPaid(String(appId), razorpay_payment_id, code ? String(code) : null);
-      await notifySeat(appId ? String(appId) : null, razorpay_payment_id, code ? String(code) : null, order);
+      const first = appId ? await markApplicationPaid(String(appId), razorpay_payment_id, code ? String(code) : null) : true;
+      if (first) await notifySeat(appId ? String(appId) : null, razorpay_payment_id, code ? String(code) : null, order);
     }
   } catch {
     /* never fail verification because of promo bookkeeping */
