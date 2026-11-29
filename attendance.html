@@ -184,7 +184,7 @@ td.nm{font-weight:600;color:#14202e}
          '<span class="tick">&#10003;</span>'+
          '<span class="who"><span class="nm">'+esc(name(d))+'</span>'+
          '<span class="mt">'+esc([d.specialty,d.city].filter(Boolean).join(" · "))+'</span></span>'+
-         (queue[markKey(cur,d.id)]?'<span class="ns">Not saved yet</span>':"")+
+         (queue[markKey(cur,d.id)]?'<span class="ns">Not saved yet</span>':(refused[markKey(cur,d.id)]?'<span class="ns">Not saved</span>':""))+
          (on?'<button class="bt'+(b2?" b2":"")+'" data-b2="'+d.id+'" type="button">'+(b2?"B"+m.sat_with_batch:"B1")+'</button>':"")+
          '</li>';
     });
@@ -214,34 +214,46 @@ td.nm{font-weight:600;color:#14202e}
   function toggle(id){
     var mm=markMap(), on=!!mm[markKey(cur,id)];
     localMark(cur,id,!on,1);
-    queue[markKey(cur,id)]={module_no:cur,application_id:id,present:!on,sat_with_batch:1};
+    queue[markKey(cur,id)]={module_no:cur,application_id:id,present:!on,sat_with_batch:1}; delete refused[markKey(cur,id)];
     keepUnsent(); render(); flushSoon();
   }
   function cycleBatch(id){
     var mm=markMap(), m=mm[markKey(cur,id)]; if(!m)return;
     var b=(m.sat_with_batch||1)>=2?1:2;
     localMark(cur,id,true,b);
-    queue[markKey(cur,id)]={module_no:cur,application_id:id,present:true,sat_with_batch:b};
+    queue[markKey(cur,id)]={module_no:cur,application_id:id,present:true,sat_with_batch:b}; delete refused[markKey(cur,id)];
     keepUnsent(); render(); flushSoon();
   }
 
   // Marks that have not reached the server stay in the queue, and a copy is kept
   // on this device, so a failed save, a reload or a closed tab never loses them.
   // They are sent again by themselves (every 15 s, and when the internet is back).
-  var UNSENT_KEY="caspian_att_unsent", inflight=false, failMsg="", retryT=null;
+  // unsentReady stays false until the copy on this device has been read back
+  // after sign-in, so a reload on the passcode screen cannot wipe it.
+  // "single" sends one mark at a time after the server refused a batch (400),
+  // so one bad mark cannot hold back the rest; a mark refused on its own is
+  // kept aside (refused) and shown, never sent again by itself.
+  var UNSENT_KEY="caspian_att_unsent", REFUSED_KEY="caspian_att_refused", inflight=false, failMsg="", retryT=null, unsentReady=false, single=false, refused={};
   function unsentN(){return Object.keys(queue).length;}
-  function keepUnsent(){try{unsentN()?localStorage.setItem(UNSENT_KEY,JSON.stringify(queue)):localStorage.removeItem(UNSENT_KEY);}catch(e){}}
+  function keepUnsent(){
+    if(!unsentReady)return;
+    try{unsentN()?localStorage.setItem(UNSENT_KEY,JSON.stringify(queue)):localStorage.removeItem(UNSENT_KEY);}catch(e){}
+    try{Object.keys(refused).length?localStorage.setItem(REFUSED_KEY,JSON.stringify(refused)):localStorage.removeItem(REFUSED_KEY);}catch(e){}
+  }
+  function validMark(q){return q&&/^[0-9a-f-]{36}$/i.test(String(q.application_id||""))&&+q.module_no>=1&&+q.module_no<=12;}
   function reapply(){Object.keys(queue).forEach(function(k){var q=queue[k];localMark(q.module_no,q.application_id,q.present,q.sat_with_batch);});}
   function restoreUnsent(){
     var u={}; try{u=JSON.parse(localStorage.getItem(UNSENT_KEY)||"{}")||{};}catch(e){u={};}
     Object.keys(u).forEach(function(k){var q=u[k];if(q&&q.application_id&&q.module_no&&!queue[k])queue[k]=q;});
-    reapply();
+    try{var r=JSON.parse(localStorage.getItem(REFUSED_KEY)||"{}")||{};Object.keys(r).forEach(function(k){if(!queue[k])refused[k]=r[k];});}catch(e){}
+    unsentReady=true; reapply();
   }
   function netbar(){
-    var n=document.getElementById("netbar"), k=unsentN();
-    if(!failMsg||!k){n.hidden=true;return;}
-    n.hidden=false;
-    n.textContent="Not connected · "+k+" mark"+(k>1?"s":"")+" not saved yet · keep this page open, they save by themselves when the internet is back (tap to try now). "+failMsg;
+    var n=document.getElementById("netbar"), k=unsentN(), rf=Object.keys(refused).length, t="";
+    if(failMsg&&k) t="Not connected · "+k+" mark"+(k>1?"s":"")+" not saved yet · keep this page open, they save by themselves when the internet is back (tap to try now). "+failMsg;
+    if(rf) t+=(t?" ":"")+rf+" mark"+(rf>1?"s were":" was")+" refused by the server and not saved. Please tell the course team.";
+    if(!t){n.hidden=true;return;}
+    n.hidden=false; n.textContent=t;
   }
   document.getElementById("netbar").addEventListener("click",function(){flush();});
   window.addEventListener("online",function(){flush();});
@@ -249,7 +261,12 @@ td.nm{font-weight:600;color:#14202e}
   function flush(){
     clearTimeout(retryT);
     var keys=Object.keys(queue);
-    if(!keys.length||inflight||!key){netbar();return;}
+    // A mark the server can never accept is set aside, not sent again and again.
+    keys.forEach(function(k){if(!validMark(queue[k])){refused[k]=queue[k];delete queue[k];}});
+    keys=Object.keys(queue);
+    if(!keys.length){single=false;keepUnsent();netbar();return;}
+    if(inflight||!key){netbar();return;}
+    if(single)keys=keys.slice(0,1);
     var sent={}; keys.forEach(function(k){sent[k]=queue[k];});
     inflight=true;
     post({key:key,marks:keys.map(function(k){return sent[k];})}).then(function(j){
@@ -259,14 +276,23 @@ td.nm{font-weight:600;color:#14202e}
       keepUnsent(); absorb(j); reapply(); render(); netbar();
       var el=document.getElementById("saved"); el.textContent="Saved"; el.style.color=""; el.classList.add("on");
       setTimeout(function(){el.classList.remove("on");},1200);
-      if(unsentN()) flushSoon();
+      if(unsentN()) flushSoon(); else single=false;
     }).catch(function(e){
       inflight=false;
+      if(e.status===400){
+        // The server looked at the marks and said no: not a network problem.
+        if(keys.length>1){ single=true; flushSoon(); return; }
+        keys.forEach(function(k){if(queue[k]===sent[k]){refused[k]=sent[k];delete queue[k];}});
+        keepUnsent(); render(); netbar();
+        if(unsentN()) flushSoon();
+        return;
+      }
       failMsg=e.status===401?"The passcode was not accepted: reload and sign in again, the marks are kept on this device.":(e.message||"");
       keepUnsent(); render(); netbar();
       var el=document.getElementById("saved"); el.textContent="Not saved yet";
       el.style.color="#8d2b22"; el.classList.add("on");
-      retryT=setTimeout(flush,15000);
+      // A wrong passcode will not get better by itself; everything else is tried again.
+      if(e.status!==401) retryT=setTimeout(flush,15000);
     });
   }
   window.addEventListener("beforeunload",function(e){ keepUnsent(); if(unsentN()){ flush(); e.preventDefault(); e.returnValue=""; } });
