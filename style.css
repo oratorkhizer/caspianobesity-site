@@ -275,3 +275,11 @@ footer::before{content:"";display:block;height:2px;background:linear-gradient(90
 /* identity pass 3 */
 #faq .item details{border:0!important;background:transparent!important;box-shadow:none!important}#faq .item summary::before{content:'Q.';font-family:'Spectral',Georgia,serif;font-style:italic;color:#e76f51;margin-right:.55rem;font-weight:600}#faq .item details[open]>*:not(summary){border-left:2px solid #e76f51;padding-left:14px}
 section#register.cta{background:#fcece6!important;color:#4f5d2f!important;border-top:10px solid #4f5d2f;background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(231,111,81,.13) 22px 23px)!important}#register.cta h2{color:#4f5d2f!important;font-family:'Spectral',Georgia,serif;font-style:italic}#register.cta p,#register.cta .assure div{color:#3a4523!important}#register.cta .assure svg{stroke:#c4553a!important}#register.cta .eyebrow{color:#c4553a!important}#register.cta .reveal>div[style]{color:#6b7a48!important}#register #regform{box-shadow:8px 8px 0 #4f5d2f!important;border:1.5px solid #4f5d2f!important}
+
+
+/* Premium pass, 8 Dec 2026: Spectral at 600 instead of 800, footer headings in sentence case
+   instead of tracked capitals (registry rule 8). */
+h1{font-weight:600;letter-spacing:-.015em}
+footer h5{text-transform:none;letter-spacing:0;font-size:.95rem}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
