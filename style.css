@@ -279,7 +279,7 @@ section#register.cta{background:#fcece6!important;color:#4f5d2f!important;border
 
 /* Premium pass, 8 Dec 2026: Spectral at 600 instead of 800, footer headings in sentence case
    instead of tracked capitals (registry rule 8). */
-h1{font-weight:600;letter-spacing:-.015em}
-footer h5{text-transform:none;letter-spacing:0;font-size:.95rem}
+h1,.hero h1{font-weight:600;letter-spacing:-.015em}
+footer h5,.foot h5{text-transform:none;letter-spacing:0;font-size:.95rem}
 h1,h2,h3{text-wrap:balance}
 p,li{text-wrap:pretty}
