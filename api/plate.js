@@ -5,7 +5,6 @@
 // in English, Urdu, Hindi or Telugu and checks in once a week from it.
 //
 //   GET  /api/plate?do=me                      signed-in doctor (or 401)
-//   POST /api/plate?do=voice   {audio, mediaType, lang}  -> transcript + extracted story
 //   POST /api/plate?do=extract {text}                    -> extracted story from typed notes
 //   POST /api/plate?do=save    {plan}                    -> { code, url }
 //   GET  /api/plate?do=list                              -> the doctor's patients + check-ins
@@ -17,7 +16,7 @@
 //
 // AI: Vercel AI Gateway, authenticated with the deployment's OIDC token
 // (x-vercel-oidc-token header), or AI_GATEWAY_API_KEY if one is ever set.
-// Transcription openai/gpt-4o-transcribe; extraction anthropic/claude-sonnet-5.5.
+// Extraction of typed notes: anthropic/claude-sonnet-5.5.
 //
 // Env vars: SUPABASE_URL, SUPABASE_SERVICE_KEY, SIGNIN_PEPPER, ADMIN_KEY
 import crypto from "crypto";
@@ -30,7 +29,6 @@ const FACULTY_KEY = process.env.PLATE_FACULTY_KEY || "";
 // Faculty (course organiser and teachers) are not applicants, so they use a passcode instead of /me sign-in.
 const FACULTY = { id: null, faculty: true, salutation: "Dr", full_name: "Khizer Hussain Junaidy", qualification: "Diabetologist & Bariatric Physician", council: "", registration_no: "", workplace: "Caspian Healthcare", city: "Hyderabad" };
 const GATEWAY = "https://ai-gateway.vercel.sh";
-const STT_MODEL = "openai/gpt-4o-transcribe";
 const LLM_MODEL = "anthropic/claude-sonnet-5.5";
 
 const SWAP_KEYS = ["chai", "late_biryani", "rice_heap", "fried_snacks", "sweets", "drinks", "maida",
@@ -170,31 +168,6 @@ function newCode() {
 function gatewayToken(req) {
   return String(req.headers["x-vercel-oidc-token"] || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || "");
 }
-async function transcribe(req, b64, mediaType, lang) {
-  const token = gatewayToken(req);
-  if (!token) throw new Error("no-ai");
-  const r = await fetch(`${GATEWAY}/v4/ai/transcription-model`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "ai-gateway-protocol-version": "0.0.1",
-      "ai-transcription-model-specification-version": "4",
-      "ai-model-id": STT_MODEL,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      audio: b64, mediaType,
-      providerOptions: { openai: {
-        language: { ur: "ur", hi: "hi", te: "te", en: "en" }[lang] || undefined,
-        prompt: "A patient in Hyderabad describes what they eat in a day: chai, biryani, rice, roti, dal, salan, idli, dosa, Irani chai, Osmania biscuits, haleem, mirchi bajji, dawat, iftar.",
-      } },
-    }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`stt ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
-  return String(j.text || "").trim();
-}
-
 const EXTRACT_PROMPT = `You help an Indian doctor (Hyderabad) turn what a patient with obesity said about their eating into a short, structured food history.
 The patient may speak Urdu, Hindi, Telugu, English or a mix. Use only what was said. Do not invent.
 Reply with ONE JSON object and nothing else, with these keys:
@@ -311,22 +284,6 @@ export default async function handler(req, res) {
 
     if (action === "me" && req.method === "GET") {
       return res.status(200).json({ ok: true, doctor: me, faculty: !!app.faculty, aiReady: !!gatewayToken(req) });
-    }
-
-    if (action === "voice" && req.method === "POST") {
-      const b = body(req);
-      const b64 = String(b.audio || "");
-      if (b64.length < 2000) return res.status(400).json({ ok: false, message: "The recording is too short. Please record again." });
-      if (b64.length > 4_000_000) return res.status(413).json({ ok: false, message: "The recording is too long. Please keep it under 3 minutes." });
-      const mediaType = /^audio\/[a-z0-9.+-]+/i.test(String(b.mediaType || "")) ? String(b.mediaType).split(";")[0] : "audio/webm";
-      const lang = LANGS.includes(b.lang) ? b.lang : "";
-      let transcript = "";
-      try { transcript = await transcribe(req, b64, mediaType, lang); }
-      catch (e) { console.error("[plate] stt", e.message); return res.status(502).json({ ok: false, message: "Could not read the recording. Please type the food story instead.", detail: e.message.slice(0, 120) }); }
-      if (!transcript) return res.status(422).json({ ok: false, message: "No speech was heard. Please record again, closer to the phone." });
-      let extracted = null;
-      try { extracted = await extract(req, transcript); } catch (e) { console.error("[plate] llm", e.message); }
-      return res.status(200).json({ ok: true, transcript, extracted });
     }
 
     if (action === "extract" && req.method === "POST") {

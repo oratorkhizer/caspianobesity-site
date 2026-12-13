@@ -54,16 +54,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 .checks label{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;cursor:pointer;padding:4px 0}
 .checks input{margin-top:3px;width:17px;height:17px;accent-color:var(--olive);flex:none}
 .hint{font-size:.82rem;color:var(--muted);margin-top:6px}
-.rec{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .btn{font:inherit;font-weight:800;font-size:.98rem;padding:12px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--coral);color:#fff}
 .btn.alt{background:#fff;color:var(--olive-d);border:1.5px solid var(--olive)}
 .btn.dark{background:var(--olive)}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .btn.big{width:100%;padding:15px;font-size:1.05rem}
-.mic{display:inline-flex;align-items:center;gap:10px}
-.dot{width:12px;height:12px;border-radius:50%;background:#c0392b;animation:p 1s infinite}
-@keyframes p{50%{opacity:.25}}
-.timer{font-variant-numeric:tabular-nums;font-weight:800;color:#c0392b}
 .ai{background:#f6f8f1;border:1px solid #dfe6c9;border-radius:12px;padding:14px;margin-top:12px;font-size:.92rem}
 .ai h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:6px}
 .ai ul{padding-left:18px}
@@ -128,7 +123,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 
   <section id="pNew" style="display:none">
     <h1>A plate for one patient</h1>
-    <p class="lede">Let the patient tell you what they eat. The tool suggests two swaps, works out the protein and the first goal, and makes the patient a card in their language.</p>
+    <p class="lede">Ask what the patient eats and tick their habits. The tool suggests two swaps, works out the protein and the first goal, and makes the patient a card in their language.</p>
     <div class="grid">
       <div>
         <div class="card">
@@ -153,13 +148,8 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 
         <div class="card">
           <div class="step"><div class="n">2</div><h2>The food story</h2></div>
-          <p class="hint" style="margin:0 0 10px">Ask: "Tell me what you ate yesterday, from when you woke up." Hold the phone near the patient. Up to 3 minutes.</p>
-          <div class="rec">
-            <select id="sLang" style="width:auto"><option value="ur">Urdu</option><option value="hi">Hindi</option><option value="te">Telugu</option><option value="en">English</option></select>
-            <button class="btn dark" id="recBtn">Record the patient</button>
-            <span class="mic" id="recOn" style="display:none"><span class="dot"></span><span class="timer" id="recT">0:00</span></span>
-          </div>
-          <div style="margin-top:12px"><label class="f" for="story">Or type your notes</label><textarea id="story" placeholder="e.g. 9 am two parathas and Irani chai; office lunch rice and salan; 3 chais with Osmania biscuits; biryani at 1 am after shift"></textarea>
+          <p class="hint" style="margin:0 0 10px">Ask: "Tell me what you ate yesterday, from when you woke up." Note it in a few words.</p>
+          <div style="margin-top:12px"><label class="f" for="story">What the patient eats</label><textarea id="story" placeholder="e.g. 9 am two parathas and Irani chai; office lunch rice and salan; 3 chais with Osmania biscuits; biryani at 1 am after shift"></textarea>
             <button class="btn alt" id="readBtn" style="margin-top:8px">Read my notes</button></div>
           <div class="ai" id="ai" style="display:none"></div>
           <div class="err" id="aiErr"></div>
@@ -320,7 +310,6 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
     var bits=[];if(x.chai_per_day!=null)bits.push("Chai: "+x.chai_per_day+" a day");if(x.protein_estimate_g!=null)bits.push("Protein now: about "+x.protein_estimate_g+" g a day");if(x.style)bits.push(x.style==="rule"?"Likes fixed rules":"Likes counting");
     if(bits.length)h+='<p style="margin-top:6px"><b>'+esc(bits.join(" · "))+'</b></p>';
     if(x.ask_next&&x.ask_next.length)h+='<h3 style="margin-top:10px">Still ask</h3><ul>'+x.ask_next.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul>';
-    if(transcript)h+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:.85rem">Full transcript</summary><div class="tr">'+esc(transcript)+'</div></details>';
     h+='<p class="hint">Habits, medicines and warnings below have been ticked from this. Please check them.</p>';
     $("ai").innerHTML=h;$("ai").style.display="block";
   }
@@ -331,33 +320,6 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
     var b=this;b.disabled=true;b.textContent="Reading…";
     api("extract",{text:t}).then(function(j){b.disabled=false;b.textContent="Read my notes";if(j.ok)applyExtract(j.extracted);else aiError(j.message||"Could not read the notes. Tick the habits by hand.")});
   });
-
-  // ---------- recording ----------
-  var rec=null,chunks=[],t0=0,tick=null,stream=null;
-  function pickType(){var c=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];for(var i=0;i<c.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(c[i]))return c[i]}return ""}
-  function stopRec(){if(rec&&rec.state!=="inactive")rec.stop()}
-  $("recBtn").addEventListener("click",function(e){e.preventDefault();$("aiErr").style.display="none";
-    if(rec&&rec.state==="recording"){stopRec();return}
-    if(!navigator.mediaDevices||!window.MediaRecorder){aiError("This browser cannot record. Please type the notes instead.");return}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
-      stream=s;chunks=[];var type=pickType();rec=type?new MediaRecorder(s,{mimeType:type}):new MediaRecorder(s);
-      rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data)};
-      rec.onstop=function(){clearInterval(tick);$("recOn").style.display="none";$("recBtn").textContent="Record again";stream.getTracks().forEach(function(t){t.stop()});send(new Blob(chunks,{type:rec.mimeType||type||"audio/webm"}))};
-      rec.start(1000);t0=Date.now();$("recOn").style.display="inline-flex";$("recBtn").textContent="Stop";
-      tick=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);$("recT").textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);if(s>=180)stopRec()},250);
-    }).catch(function(){aiError("The microphone was not allowed. Please allow it in the browser, or type the notes.")});
-  });
-  function send(blob){
-    if(blob.size<3000){aiError("That was too short. Please record again.");return}
-    var b=$("recBtn");b.disabled=true;b.textContent="Listening to the recording…";
-    var fr=new FileReader();fr.onload=function(){var b64=String(fr.result).split(",")[1]||"";
-      api("voice",{audio:b64,mediaType:blob.type,lang:$("sLang").value}).then(function(j){b.disabled=false;b.textContent="Record again";
-        if(!j.ok){aiError(j.message||"Could not read the recording.");return}
-        if(j.transcript&&!$("story").value.trim())$("story").value=j.transcript;
-        if(j.extracted)applyExtract(j.extracted,j.transcript);else{aiError("We got the words but could not sort them. Press \"Read my notes\".");}
-      });
-    };fr.readAsDataURL(blob);
-  }
 
   // ---------- save ----------
   var lastPatient=null;

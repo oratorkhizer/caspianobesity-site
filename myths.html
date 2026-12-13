@@ -57,12 +57,12 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 <header><div class="bar"><a class="brand" href="/"><b>CASPIAN</b><small>CERTIFICATE IN OBESITY MEDICINE</small></a><a class="l" href="/plate" id="plateLink">Plate builder</a></div></header>
 <div class="hero">
   <h1>What patients believe, and what we say back</h1>
-  <p class="lede">Twelve beliefs about food and weight that patients bring to OPDs in Hyderabad. Each has a short, kind answer. Pick the patient's language and send it on WhatsApp.</p>
+  <p class="lede">Twelve beliefs about food and weight that patients bring to OPDs in Hyderabad, chosen from what doctors in the CASPIAN course hear most. Each has a short, kind answer. Pick the patient's language and send it on WhatsApp.</p>
 </div>
 <div class="ctrl" id="ctrl">
   <button data-l="en" class="on">English</button><button data-l="ur">اردو</button><button data-l="hi">हिन्दी</button><button data-l="te">తెలుగు</button>
   <span class="sp"></span>
-  <button data-f="all" class="on">All</button><button data-f="food">Food</button><button data-f="habit">Habits</button><button data-f="medicine">Medicine</button>
+  <button data-f="all" class="on">All</button><button data-f="food">Food</button><button data-f="habit">Habits</button><button data-f="hyderabad">Heard at home</button><button data-f="product">Products</button><button data-f="medicine">Medicine</button>
 </div>
 <div class="grid" id="grid"></div>
 
@@ -87,7 +87,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 <script>
 (function(){
   var P=window.PLATE,L="en",F="all",$=function(i){return document.getElementById(i)};
-  var TAG={en:{food:"Food",habit:"Habit",medicine:"Medicine"},ur:{food:"کھانا",habit:"عادت",medicine:"دوا"},hi:{food:"खाना",habit:"आदत",medicine:"दवा"},te:{food:"ఆహారం",habit:"అలవాటు",medicine:"మందు"}};
+  var TAG={en:{food:"Food",habit:"Habit",medicine:"Medicine",product:"Products",hyderabad:"Heard at home"},ur:{food:"کھانا",habit:"عادت",medicine:"دوا",product:"بازار کی چیزیں",hyderabad:"گھر کی باتیں"},hi:{food:"खाना",habit:"आदत",medicine:"दवा",product:"बाज़ार की चीज़ें",hyderabad:"घर की बातें"},te:{food:"ఆహారం",habit:"అలవాటు",medicine:"మందు",product:"మార్కెట్ వస్తువులు",hyderabad:"ఇంట్లో మాటలు"}};
   var WA={en:["People say:","The truth:"],ur:["لوگ کہتے ہیں:","حقیقت:"],hi:["लोग कहते हैं:","सच:"],te:["ప్రజలు అంటారు:","నిజం:"]};
   var COPY={en:"Copy",ur:"کاپی",hi:"कॉपी",te:"కాపీ"};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
