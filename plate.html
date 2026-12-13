@@ -119,6 +119,11 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
       <a class="btn big" href="/me?back=/plate" style="display:block;text-align:center;text-decoration:none">Sign in</a>
       <p class="hint">After signing in you come straight back here.</p>
     </div>
+    <div class="card">
+      <p style="margin-bottom:10px"><b>Faculty</b>: enter the course admin passcode.</p>
+      <div style="display:flex;gap:8px"><input type="password" id="fk" autocomplete="current-password" placeholder="Admin passcode"/><button class="btn dark" id="fkGo">Open</button></div>
+      <p class="hint" id="fkMsg"></p>
+    </div>
   </div>
 
   <section id="pNew" style="display:none">
@@ -233,6 +238,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
   function api(act,data){
     var o={method:data?"POST":"GET",headers:{"Content-Type":"application/json"},credentials:"same-origin"};
     if(data)o.body=JSON.stringify(data);
+    try{var fk=sessionStorage.getItem("plate_fk");if(fk)o.headers["x-plate-key"]=fk}catch(x){}
     return fetch("/api/plate?do="+act,o).then(function(r){return r.json().then(function(j){j.__s=r.status;return j}).catch(function(){return {ok:false,__s:r.status,message:"The server did not answer. Please try again."}})});
   }
   function swapText(k){var s=P.SWAPS.filter(function(x){return x.key===k})[0];return s?s.en:["",""]}
@@ -423,6 +429,10 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
     [].slice.call(document.querySelectorAll(".tab[data-t]")).forEach(function(x){x.classList.toggle("on",x===t)});
     $("pNew").style.display=t.dataset.t==="new"?"block":"none";$("pList").style.display=t.dataset.t==="list"?"block":"none";if(t.dataset.t==="list")loadList();
   })});
+  function fkTry(){try{sessionStorage.setItem("plate_fk",$("fk").value)}catch(x){}
+    api("me").then(function(j){if(j.ok)location.reload();else{try{sessionStorage.removeItem("plate_fk")}catch(x){}$("fkMsg").textContent="Wrong passcode."}})}
+  $("fkGo").addEventListener("click",function(e){e.preventDefault();fkTry()});
+  $("fk").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();fkTry()}});
   api("me").then(function(j){
     if(!j.ok){$("gate").style.display="block";return}
     $("who").innerHTML=esc(j.doctor.name)+'<br><a href="/me" style="color:#f39a80">My course</a>';

@@ -26,6 +26,9 @@ const SB_URL = process.env.SUPABASE_URL;
 const SB_KEY = process.env.SUPABASE_SERVICE_KEY;
 const PEPPER = process.env.SIGNIN_PEPPER || "";
 const ADMIN_KEY = process.env.ADMIN_KEY;
+const FACULTY_KEY = process.env.PLATE_FACULTY_KEY || "";
+// Faculty (course organiser and teachers) are not applicants, so they use a passcode instead of /me sign-in.
+const FACULTY = { id: null, faculty: true, salutation: "Dr", full_name: "Khizer Hussain Junaidy", qualification: "Diabetologist & Bariatric Physician", council: "", registration_no: "", workplace: "Caspian Healthcare", city: "Hyderabad" };
 const GATEWAY = "https://ai-gateway.vercel.sh";
 const STT_MODEL = "openai/gpt-4o-transcribe";
 const LLM_MODEL = "anthropic/claude-sonnet-5.5";
@@ -91,6 +94,8 @@ function cookieToken(req) {
   return "";
 }
 async function currentDoctor(req) {
+  const fk = String(req.headers["x-plate-key"] || "");
+  if (fk && ((ADMIN_KEY && safeEqual(fk, ADMIN_KEY)) || (FACULTY_KEY && safeEqual(fk, FACULTY_KEY)))) return FACULTY;
   const token = cookieToken(req);
   if (!token || !PEPPER) return null;
   const th = sha(`${PEPPER}:session:${token}`);
@@ -101,8 +106,8 @@ async function currentDoctor(req) {
   const proved = String(s.proved_email).toLowerCase();
   const people = (await sbRpc("co_person_rows", { p_phone10: null, p_email: proved }))
     .filter((p) => String(p.email || "").toLowerCase() === proved);
-  const best = people.find((p) => p.status === "paid") || people[0];
-  if (!best) return null;
+  const best = people.find((p) => p.status === "paid");
+  if (!best) return null; // the plate tool is for doctors with a confirmed seat
   const app = (await sbGet(`applications?id=eq.${best.id}&select=id,salutation,full_name,qualification,council,registration_no,workplace,city,phone,status&limit=1`))[0];
   return app || null;
 }
@@ -291,12 +296,12 @@ export default async function handler(req, res) {
     // ---------- admin: the batch view ----------
     if (action === "batch" && req.method === "POST") {
       if (!ADMIN_KEY || !safeEqual(body(req).key, ADMIN_KEY)) return res.status(401).json({ ok: false, message: "Wrong passcode." });
-      const plans = await sbGet(`plate_plans?archived=eq.false&select=id,code,doctor_app_id,swaps,diet,kidney,protein_low,protein_high,goal5_kg,weight_kg,extracted,created_at&order=created_at.desc&limit=2000`);
+      const plans = await sbGet(`plate_plans?archived=eq.false&select=id,code,doctor_app_id,owner,swaps,diet,kidney,protein_low,protein_high,goal5_kg,weight_kg,extracted,created_at&order=created_at.desc&limit=2000`);
       const checks = plans.length ? await sbGet(`plate_checkins?select=plan_id,day_no,swap1,swap2,protein,weight_kg,created_at&order=created_at.asc&limit=10000`) : [];
-      const myths = await sbGet(`myth_submissions?select=myth,heard_as,region,created_at,doctor_app_id&order=created_at.desc&limit=500`);
+      const myths = await sbGet(`myth_submissions?select=myth,heard_as,region,counter,created_at,doctor_app_id,owner&order=created_at.desc&limit=500`);
       const apps = await sbGet(`applications?status=eq.paid&select=id,full_name`);
       const nameOf = Object.fromEntries(apps.map((a) => [a.id, a.full_name]));
-      return res.status(200).json({ ok: true, plans: plans.map((p) => ({ ...p, doctor: nameOf[p.doctor_app_id] || "", extracted: undefined, summary: p.extracted && p.extracted.summary })), checks, myths: myths.map((m) => ({ ...m, doctor: nameOf[m.doctor_app_id] || "" })) });
+      return res.status(200).json({ ok: true, plans: plans.map((p) => ({ ...p, doctor: nameOf[p.doctor_app_id] || (p.owner === "faculty" ? "Faculty" : ""), extracted: undefined, summary: p.extracted && p.extracted.summary })), checks, myths: myths.map((m) => ({ ...m, doctor: nameOf[m.doctor_app_id] || (m.owner === "faculty" ? "Faculty" : "") })) });
     }
 
     // ---------- doctor: everything below needs a signed-in course doctor ----------
@@ -305,7 +310,7 @@ export default async function handler(req, res) {
     const me = doctorDisplay(app);
 
     if (action === "me" && req.method === "GET") {
-      return res.status(200).json({ ok: true, doctor: me, aiReady: !!gatewayToken(req) });
+      return res.status(200).json({ ok: true, doctor: me, faculty: !!app.faculty, aiReady: !!gatewayToken(req) });
     }
 
     if (action === "voice" && req.method === "POST") {
@@ -343,7 +348,7 @@ export default async function handler(req, res) {
       for (let i = 0; i < 4 && !row; i++) {
         try {
           row = (await sbInsert("plate_plans", {
-            code: newCode(), doctor_app_id: app.id,
+            code: newCode(), doctor_app_id: app.id, owner: app.faculty ? "faculty" : null,
             patient_label: clip(b.patient_label, 40) || null,
             patient_phone: clip(b.patient_phone, 16).replace(/\D/g, "").slice(-10) || null,
             age: num(b.age, 5, 110), sex: ["m", "f", "o"].includes(b.sex) ? b.sex : null,
@@ -364,7 +369,8 @@ export default async function handler(req, res) {
     }
 
     if (action === "list" && req.method === "GET") {
-      const plans = await sbGet(`plate_plans?doctor_app_id=eq.${app.id}&archived=eq.false&select=id,code,patient_label,patient_phone,age,sex,weight_kg,swaps,protein_low,protein_high,goal5_kg,card_lang,created_at&order=created_at.desc&limit=300`);
+      const mine = app.faculty ? "owner=eq.faculty" : `doctor_app_id=eq.${app.id}`;
+      const plans = await sbGet(`plate_plans?${mine}&archived=eq.false&select=id,code,patient_label,patient_phone,age,sex,weight_kg,swaps,protein_low,protein_high,goal5_kg,card_lang,created_at&order=created_at.desc&limit=300`);
       const ids = plans.map((p) => p.id);
       const checks = ids.length ? await sbGet(`plate_checkins?plan_id=in.(${ids.join(",")})&select=plan_id,day_no,swap1,swap2,protein,weight_kg,note,created_at&order=created_at.asc`) : [];
       const views = ids.length ? await sbGet(`plate_card_views?plan_id=in.(${ids.join(",")})&select=plan_id,viewed_at&order=viewed_at.desc&limit=2000`) : [];
@@ -378,7 +384,7 @@ export default async function handler(req, res) {
     if (action === "archive" && req.method === "POST") {
       const c = String(body(req).code || "").toLowerCase();
       if (!/^[a-z2-9]{7}$/.test(c)) return res.status(400).json({ ok: false });
-      await sbPatch(`plate_plans?code=eq.${c}&doctor_app_id=eq.${app.id}`, { archived: true, updated_at: new Date().toISOString() });
+      await sbPatch(`plate_plans?code=eq.${c}&${app.faculty ? "owner=eq.faculty" : `doctor_app_id=eq.${app.id}`}`, { archived: true, updated_at: new Date().toISOString() });
       return res.status(200).json({ ok: true });
     }
 
@@ -386,7 +392,7 @@ export default async function handler(req, res) {
       const b = body(req);
       const myth = clip(b.myth, 300);
       if (myth.length < 6) return res.status(400).json({ ok: false, message: "Please write the belief as the patient said it." });
-      await sbInsert("myth_submissions", { doctor_app_id: app.id, myth, heard_as: clip(b.heard_as, 300) || null, region: clip(b.region, 80) || null, counter: clip(b.counter, 400) || null });
+      await sbInsert("myth_submissions", { doctor_app_id: app.id, owner: app.faculty ? "faculty" : null, myth, heard_as: clip(b.heard_as, 300) || null, region: clip(b.region, 80) || null, counter: clip(b.counter, 400) || null });
       return res.status(200).json({ ok: true });
     }
 

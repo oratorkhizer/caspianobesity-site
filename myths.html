@@ -104,12 +104,13 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
   $("grid").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;var m=P.MYTHS.filter(function(x){return x.key===b.dataset.k})[0];
     (navigator.clipboard?navigator.clipboard.writeText(text(m)):Promise.reject()).then(function(){b.textContent="✓"}).catch(function(){prompt("Copy",text(m))})});
   draw();
-  fetch("/api/plate?do=me",{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){
+  var FK={};try{var k=sessionStorage.getItem("plate_fk");if(k)FK={"x-plate-key":k}}catch(x){}
+  fetch("/api/plate?do=me",{credentials:"same-origin",headers:FK}).then(function(r){return r.json()}).then(function(j){
     if(j.ok){$("add").style.display="block"}
     else{$("add").style.display="block";$("add").querySelector(".card").innerHTML='<h2>Heard a new one in your OPD?</h2><p class="note" style="margin-top:6px">Doctors of the CASPIAN course can add beliefs they hear. <a href="/me?back=/myths">Sign in</a> to add one.</p>'}
   }).catch(function(){});
   document.addEventListener("click",function(e){if(e.target.id!=="addBtn")return;var b=e.target;b.disabled=true;$("addMsg").textContent="";
-    fetch("/api/plate?do=myth",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({myth:$("myth").value,heard_as:$("heard").value,region:$("region").value,counter:$("counter").value})})
+    fetch("/api/plate?do=myth",{method:"POST",credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json"},FK),body:JSON.stringify({myth:$("myth").value,heard_as:$("heard").value,region:$("region").value,counter:$("counter").value})})
       .then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j.ok){$("addMsg").textContent="Thank you. The course team will review it.";["myth","heard","region","counter"].forEach(function(i){$(i).value=""})}else $("addMsg").textContent=j.message||"Could not send. Please try again."});
   });
 })();
