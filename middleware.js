@@ -13,6 +13,16 @@ const CHECK_HEADER = 'x-case-check';
 
 export default async function middleware(request) {
   const url = new URL(request.url);
+
+  // The attendance QR on every module deck points at /attendance. Doctors who
+  // scan it go to the self check-in page; the organiser's register stays at
+  // /attendance?admin=1 (linked from /checkin, /admin and /results).
+  const p = url.pathname.toLowerCase().replace(/\/+$/, '');
+  const fromAdmin = /\/\/[^/]*caspianobesity\.com\/(admin|results|list|schedule)/i.test(request.headers.get('referer') || '');
+  if ((p === '/attendance' || p === '/attendance.html') && !url.searchParams.has('admin') && !fromAdmin) {
+    const to = new URL('/checkin', url);
+    return Response.redirect(to.toString(), 302);
+  }
   if (!/[A-Z]/.test(url.pathname)) return; // nothing to do, carry on normally
   if (request.headers.get(CHECK_HEADER)) return; // our own check request
   if (request.method !== 'GET' && request.method !== 'HEAD') return;
