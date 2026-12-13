@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#4f5d2f"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Plate builder, CASPIAN Certificate in Obesity Medicine</title>
+<meta name="description" content="Build a personal plate, two swaps, a protein target and a first goal for one patient in a minute, and send the patient their own card."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CASPIAN Certificate in Obesity Medicine"/>
+<meta property="og:title" content="Plate builder for CASPIAN doctors"/>
+<meta property="og:description" content="One minute in the OPD: the patient's own plate, two swaps, a protein target and a first goal, sent to their phone in their language."/>
+<meta property="og:url" content="https://caspianobesity.com/plate"/>
+<meta property="og:image" content="https://caspianobesity.com/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Spectral:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--olive:#4f5d2f;--olive-d:#2c3419;--coral:#e76f51;--coral-d:#a8432a;--cream:#f7f4ec;--ink:#14202e;--muted:#5a6b7a;--line:#e2e6ea;--ok:#2f7d4f;--warn:#9a5b00}
+body{font-family:"Public Sans",system-ui,Arial,sans-serif;color:var(--ink);background:#f4f5f0;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--coral-d)}
+header{background:var(--olive);color:#fff}
+.bar{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{letter-spacing:.2em;font-size:.95rem}
+.brand small{font-size:.6rem;letter-spacing:.12em;color:#dfe6c9}
+.who{font-size:.82rem;color:#dfe6c9;text-align:right}
+.tabs{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;gap:6px}
+.tab{background:none;border:0;color:#dfe6c9;font:inherit;font-weight:700;font-size:.92rem;padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--coral)}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+h1{font-family:Spectral,Georgia,serif;font-size:2rem;color:var(--olive-d);line-height:1.15}
+.lede{color:var(--muted);margin:6px 0 18px;max-width:680px}
+.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 22px rgba(20,32,46,.05);margin-bottom:16px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--cream);color:var(--coral-d);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex:none;border:1.5px solid #ead9c6}
+.step h2{font-size:1.06rem;color:var(--olive-d)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block;font-size:.8rem;font-weight:700;color:#334;margin-bottom:5px}
+input[type=text],input[type=number],input[type=tel],textarea,select{width:100%;font:inherit;font-size:1rem;padding:11px 12px;border:1.5px solid #cfd8e2;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(79,93,47,.14)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{font:inherit;font-size:.88rem;font-weight:600;padding:8px 12px;border-radius:999px;border:1.5px solid #cfd8e2;background:#fff;color:#334;cursor:pointer}
+.seg button.on,.chip.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.chip.sug{border-color:var(--coral);}
+.chip.sug::after{content:"  suggested";font-size:.7rem;color:var(--coral-d);font-weight:700}
+.chip.on.sug::after{color:#ffd9cc}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;cursor:pointer;padding:4px 0}
+.checks input{margin-top:3px;width:17px;height:17px;accent-color:var(--olive);flex:none}
+.hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+.rec{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:800;font-size:.98rem;padding:12px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--coral);color:#fff}
+.btn.alt{background:#fff;color:var(--olive-d);border:1.5px solid var(--olive)}
+.btn.dark{background:var(--olive)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.big{width:100%;padding:15px;font-size:1.05rem}
+.mic{display:inline-flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:#c0392b;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:#c0392b}
+.ai{background:#f6f8f1;border:1px solid #dfe6c9;border-radius:12px;padding:14px;margin-top:12px;font-size:.92rem}
+.ai h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:6px}
+.ai ul{padding-left:18px}
+.ai .tr{color:var(--muted);font-size:.85rem;margin-top:8px;white-space:pre-wrap}
+.sum{position:sticky;top:14px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.big3 div{background:var(--cream);border-radius:12px;padding:10px;text-align:center}
+.big3 b{display:block;font-size:1.35rem;color:var(--olive-d);line-height:1.15}
+.big3 span{font-size:.72rem;color:var(--muted);font-weight:600}
+.kv{font-size:.88rem;color:#334;margin:4px 0}
+.safety{margin-top:10px}
+.safety p{background:#fff4e5;border-left:3px solid #e0a100;border-radius:8px;padding:8px 10px;font-size:.84rem;margin-top:6px;color:#4a3a10}
+.swapprev{margin-top:10px}
+.swapprev div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.86rem}
+.swapprev s{color:var(--muted)}
+.err{background:#fdefe9;color:#8a3420;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:10px;display:none}
+.done{display:none}
+.done .link{font-size:1.05rem;font-weight:800;word-break:break-all;background:var(--cream);border-radius:10px;padding:12px;margin:10px 0}
+.qr{display:flex;justify-content:center;margin:8px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.gate{max-width:560px;margin:40px auto;text-align:center}
+.gate .card{text-align:left}
+table.pl{width:100%;border-collapse:collapse;font-size:.9rem}
+table.pl th{text-align:left;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
+table.pl td{padding:10px 8px;border-bottom:1px solid #eef0f2;vertical-align:top}
+.pill{display:inline-block;font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 8px;margin:1px 2px 1px 0}
+.pill.kept{background:#e3f2e8;color:var(--ok)}.pill.some{background:#fff1d6;color:var(--warn)}.pill.not{background:#f3e4e1;color:#8a3420}
+.mini{font:inherit;font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:8px;border:1.5px solid #cfd8e2;background:#fff;cursor:pointer;margin:2px 4px 2px 0}
+.empty{color:var(--muted);text-align:center;padding:30px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.sum{position:static}.row{grid-template-columns:1fr 1fr}.checks{grid-template-columns:1fr}}
+@media print{header,.tabs,footer,.noprint{display:none}}
+</style>
+</head><body>
+<header>
+  <div class="bar">
+    <a class="brand" href="/" style="color:#fff;text-decoration:none"><b>CASPIAN</b><small>CERTIFICATE IN OBESITY MEDICINE</small></a>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="tabs" id="tabs" style="display:none">
+    <button class="tab on" data-t="new">New plan</button>
+    <button class="tab" data-t="list">My patients</button>
+    <a class="tab" href="/myths" style="text-decoration:none">Myth library</a>
+  </div>
+</header>
+
+<main>
+  <div class="gate" id="gate" style="display:none">
+    <h1>Plate builder</h1>
+    <p class="lede" style="margin:10px auto 18px">For doctors of the CASPIAN course. One minute in your OPD: the patient's own plate, two swaps, a protein target and a first goal, sent to their phone in English, Urdu, Hindi or Telugu.</p>
+    <div class="card">
+      <p style="margin-bottom:14px">Please sign in with the email or mobile number you used for the course.</p>
+      <a class="btn big" href="/me?back=/plate" style="display:block;text-align:center;text-decoration:none">Sign in</a>
+      <p class="hint">After signing in you come straight back here.</p>
+    </div>
+  </div>
+
+  <section id="pNew" style="display:none">
+    <h1>A plate for one patient</h1>
+    <p class="lede">Let the patient tell you what they eat. The tool suggests two swaps, works out the protein and the first goal, and makes the patient a card in their language.</p>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="step"><div class="n">1</div><h2>The patient</h2></div>
+          <div class="row2">
+            <div><label class="f" for="pName">First name or initials (shown on the card)</label><input type="text" id="pName" maxlength="40" placeholder="e.g. Padma"/></div>
+            <div><label class="f" for="pPhone">Mobile (to send the card on WhatsApp)</label><input type="tel" id="pPhone" maxlength="16" placeholder="10 digits, optional"/></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div><label class="f" for="pAge">Age</label><input type="number" id="pAge" min="5" max="110" inputmode="numeric"/></div>
+            <div><label class="f" for="pWt">Weight (kg)</label><input type="number" id="pWt" min="25" max="300" step="0.1" inputmode="decimal"/></div>
+            <div><label class="f" for="pHt">Height (cm)</label><input type="number" id="pHt" min="120" max="220" inputmode="decimal"/></div>
+          </div>
+          <div class="row2" style="margin-top:12px">
+            <div><label class="f">Sex</label><div class="seg" data-name="sex"><button data-v="f">Female</button><button data-v="m">Male</button><button data-v="o">Other</button></div></div>
+            <div><label class="f">Eats</label><div class="seg" data-name="diet"><button data-v="veg">Vegetarian</button><button data-v="egg">Egg</button><button data-v="nonveg">Non-veg</button></div></div>
+          </div>
+          <div style="margin-top:12px"><label class="f">Kidneys (eGFR and urine ACR)</label>
+            <div class="seg" data-name="kidney"><button data-v="normal">Normal</button><button data-v="reduced">Reduced</button><button data-v="unknown" class="on">Not checked yet</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="step"><div class="n">2</div><h2>The food story</h2></div>
+          <p class="hint" style="margin:0 0 10px">Ask: "Tell me what you ate yesterday, from when you woke up." Hold the phone near the patient. Up to 3 minutes.</p>
+          <div class="rec">
+            <select id="sLang" style="width:auto"><option value="ur">Urdu</option><option value="hi">Hindi</option><option value="te">Telugu</option><option value="en">English</option></select>
+            <button class="btn dark" id="recBtn">Record the patient</button>
+            <span class="mic" id="recOn" style="display:none"><span class="dot"></span><span class="timer" id="recT">0:00</span></span>
+          </div>
+          <div style="margin-top:12px"><label class="f" for="story">Or type your notes</label><textarea id="story" placeholder="e.g. 9 am two parathas and Irani chai; office lunch rice and salan; 3 chais with Osmania biscuits; biryani at 1 am after shift"></textarea>
+            <button class="btn alt" id="readBtn" style="margin-top:8px">Read my notes</button></div>
+          <div class="ai" id="ai" style="display:none"></div>
+          <div class="err" id="aiErr"></div>
+        </div>
+
+        <div class="card">
+          <div class="step"><div class="n">3</div><h2>Habits and the two swaps</h2></div>
+          <p class="hint" style="margin:0 0 8px">Tick what applies. The two most useful swaps are suggested; tap to change them. Two only.</p>
+          <div class="checks" id="habits"></div>
+          <label class="f" style="margin-top:14px">The two swaps on the card</label>
+          <div class="seg" id="swapChips"></div>
+        </div>
+
+        <div class="card">
+          <div class="step"><div class="n">4</div><h2>Medicines and safety</h2></div>
+          <div class="checks" id="drugs"></div>
+          <label class="f" style="margin-top:12px">Anything else</label>
+          <div class="checks" id="flags"></div>
+        </div>
+
+        <div class="card">
+          <div class="step"><div class="n">5</div><h2>The card</h2></div>
+          <div class="row2">
+            <div><label class="f">Card language</label><div class="seg" data-name="lang"><button data-v="en" class="on">English</button><button data-v="ur">اردو</button><button data-v="hi">हिन्दी</button><button data-v="te">తెలుగు</button></div></div>
+            <div><label class="f" for="dPhone">Your clinic phone on the card (optional)</label><input type="tel" id="dPhone" maxlength="16"/></div>
+          </div>
+          <div class="row2" style="margin-top:10px">
+            <div><label class="f" for="dName">Your name on the card</label><input type="text" id="dName" maxlength="80"/></div>
+            <div><label class="f" for="dClinic">Clinic</label><input type="text" id="dClinic" maxlength="100"/></div>
+          </div>
+          <div style="margin-top:10px"><label class="f" for="dNote">One line from you to the patient (optional)</label><input type="text" id="dNote" maxlength="200" placeholder="e.g. See you in two weeks. Bring your sugar readings."/></div>
+          <div class="err" id="saveErr"></div>
+          <button class="btn big" id="saveBtn" style="margin-top:14px">Make the patient's card</button>
+        </div>
+
+        <div class="card done" id="done">
+          <div class="step"><div class="n">✓</div><h2>The card is ready</h2></div>
+          <div class="link" id="doneLink"></div>
+          <div class="qr" id="qr"></div>
+          <div class="acts">
+            <a class="btn" id="waBtn" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <button class="btn alt" id="copyBtn">Copy link</button>
+            <a class="btn alt" id="openBtn" target="_blank" rel="noopener">Open the card</a>
+            <button class="btn alt" id="againBtn">New patient</button>
+          </div>
+          <p class="hint">The card shows only the first name you typed. Check-ins from the patient appear under "My patients".</p>
+        </div>
+      </div>
+
+      <div class="sum">
+        <div class="card">
+          <div class="step"><div class="n">=</div><h2>What the card will say</h2></div>
+          <div id="sumBody"><p class="hint">Enter weight and height to see the numbers.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pList" style="display:none">
+    <h1>My patients</h1>
+    <p class="lede">Each patient's swaps and how their weeks went. Send a reminder in their language with one tap.</p>
+    <div class="card" style="overflow-x:auto"><div id="listBody"><p class="empty">Loading…</p></div></div>
+  </section>
+</main>
+<footer>CASPIAN Certificate in Obesity Medicine · Plate builder · For registered medical practitioners</footer>
+
+<script src="/plate-i18n.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  var P=window.PLATE, $=function(i){return document.getElementById(i)};
+  var S={sex:null,diet:null,kidney:"unknown",lang:"en",habits:[],swaps:[],drugs:[],flags:[],extracted:null,transcript:"",manualSwaps:false};
+  var DRUGS=[["insulin","Insulin"],["sulfonylurea","Sulfonylurea (glimepiride, gliclazide)"],["sglt2","SGLT2 inhibitor (dapagliflozin, empagliflozin)"],["glp1","GLP-1 or GIP/GLP-1 medicine"],["metformin","Metformin"],["steroid","Steroid"],["antipsychotic","Antipsychotic"],["antidepressant","Antidepressant"],["antiepileptic","Antiepileptic"],["other_weight_gain","Other weight-gaining medicine"]];
+  var FLAGS=[["binge","Loss-of-control eating"],["guilt","Guilt or shame after eating"],["restriction","Cuts out whole food groups or skips meals"],["purging","Vomiting or laxatives after eating"],["pregnancy","Pregnant"],["breastfeeding","Breastfeeding"],["low_mood","Low mood"]];
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+  function api(act,data){
+    var o={method:data?"POST":"GET",headers:{"Content-Type":"application/json"},credentials:"same-origin"};
+    if(data)o.body=JSON.stringify(data);
+    return fetch("/api/plate?do="+act,o).then(function(r){return r.json().then(function(j){j.__s=r.status;return j}).catch(function(){return {ok:false,__s:r.status,message:"The server did not answer. Please try again."}})});
+  }
+  function swapText(k){var s=P.SWAPS.filter(function(x){return x.key===k})[0];return s?s.en:["",""]}
+
+  // ---------- build the form ----------
+  $("habits").innerHTML=P.SWAPS.map(function(s){return '<label><input type="checkbox" value="'+s.key+'"/> '+esc(s.habit)+'</label>'}).join("");
+  $("drugs").innerHTML=DRUGS.map(function(d){return '<label><input type="checkbox" value="'+d[0]+'"/> '+esc(d[1])+'</label>'}).join("");
+  $("flags").innerHTML=FLAGS.map(function(d){return '<label><input type="checkbox" value="'+d[0]+'"/> '+esc(d[1])+'</label>'}).join("");
+  function readChecks(id){return [].slice.call($(id).querySelectorAll("input:checked")).map(function(i){return i.value})}
+  function setChecks(id,vals){[].slice.call($(id).querySelectorAll("input")).forEach(function(i){i.checked=vals.indexOf(i.value)>=0})}
+  $("habits").addEventListener("change",function(){S.habits=readChecks("habits");if(!S.manualSwaps)autoSwaps();drawSwaps();draw()});
+  $("drugs").addEventListener("change",function(){S.drugs=readChecks("drugs");draw()});
+  $("flags").addEventListener("change",function(){S.flags=readChecks("flags");draw()});
+  [].slice.call(document.querySelectorAll(".seg[data-name]")).forEach(function(g){
+    g.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.preventDefault();
+      [].slice.call(g.children).forEach(function(x){x.classList.toggle("on",x===b)});S[g.dataset.name]=b.dataset.v;draw()});
+  });
+  ["pWt","pHt","pAge"].forEach(function(id){$(id).addEventListener("input",draw)});
+
+  function suggested(){
+    var src=(S.extracted&&S.extracted.suggested_swaps&&S.extracted.suggested_swaps.length)?S.extracted.suggested_swaps.filter(function(k){return S.habits.indexOf(k)>=0}):[];
+    var rest=S.habits.slice().sort(function(a,b){return pr(b)-pr(a)});
+    return uniq(src.concat(rest)).slice(0,2);
+  }
+  function pr(k){var s=P.SWAPS.filter(function(x){return x.key===k})[0];return s?s.priority:0}
+  function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i})}
+  function autoSwaps(){S.swaps=suggested()}
+  function drawSwaps(){
+    var sug=suggested();
+    var keys=S.habits.length?S.habits:[];
+    if(!keys.length){$("swapChips").innerHTML='<p class="hint">Tick at least two habits above.</p>';return}
+    $("swapChips").innerHTML=keys.map(function(k){var on=S.swaps.indexOf(k)>=0;return '<button class="chip'+(on?" on":"")+(sug.indexOf(k)>=0?" sug":"")+'" data-k="'+k+'">'+esc(swapText(k)[1])+'</button>'}).join("");
+  }
+  $("swapChips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;e.preventDefault();S.manualSwaps=true;var k=b.dataset.k,i=S.swaps.indexOf(k);
+    if(i>=0)S.swaps.splice(i,1);else{S.swaps.push(k);if(S.swaps.length>2)S.swaps.shift()}drawSwaps();draw()});
+
+  // ---------- the numbers (mirror of the server) ----------
+  function calc(){
+    var w=+$("pWt").value,h=+$("pHt").value;if(!(w>=25&&w<=300&&h>=120&&h<=220))return null;
+    var m=h/100,bmi=w/(m*m),ref=bmi>=30?Math.round(25*m*m):Math.round(w),lo,hi;
+    if(S.kidney==="normal"){lo=Math.round(1.2*ref);hi=Math.round(1.6*ref)}else if(S.kidney==="reduced"){lo=hi=Math.round(.8*ref)}else{lo=Math.round(ref);hi=Math.round(1.2*ref)}
+    return {bmi:Math.round(bmi*10)/10,ref:ref,lo:lo,hi:hi,meal:Math.round((lo+hi)/2/3),g5:Math.round(w*.5)/10,g10:Math.round(w)/10,w:w};
+  }
+  function safety(){
+    var a=[],d=S.drugs,f=S.flags;
+    if(d.indexOf("insulin")>=0||d.indexOf("sulfonylurea")>=0)a.push("Insulin or sulfonylurea: lower the dose before any fasting or very-low-carb plan.");
+    if(d.indexOf("sglt2")>=0)a.push("SGLT2 inhibitor: no very-low-carb diet, no long fasts (euglycaemic DKA).");
+    if(f.indexOf("pregnancy")>=0||f.indexOf("breastfeeding")>=0)a.push("Pregnant or breastfeeding: no calorie restriction; protect intake.");
+    if(["binge","guilt","restriction","purging"].some(function(x){return f.indexOf(x)>=0}))a.push("Disordered eating signs: keep it kind and flexible, no VLCD, involve dietitian and psychiatry.");
+    if(f.indexOf("low_mood")>=0)a.push("Low mood: screen for depression; never stop psychiatric medicine alone.");
+    if(S.kidney==="reduced")a.push("Kidney function reduced: protein about 0.8 g/kg; involve the dietitian.");
+    if(S.kidney==="unknown")a.push("eGFR and ACR not known: protein kept at 1.0 to 1.2 g/kg until checked.");
+    if(d.some(function(x){return ["steroid","antipsychotic","antidepressant","antiepileptic","other_weight_gain"].indexOf(x)>=0}))a.push("Weight-gaining medicine listed: never stop it alone; talk to the prescriber.");
+    return a;
+  }
+  function draw(){
+    var c=calc(),h="";
+    if(!c){$("sumBody").innerHTML='<p class="hint">Enter weight and height to see the numbers.</p>';return}
+    h+='<div class="big3"><div><b>'+c.lo+(c.hi!==c.lo?"–"+c.hi:"")+' g</b><span>protein a day</span></div><div><b>'+c.meal+' g</b><span>per meal</span></div><div><b>'+c.g5+' kg</b><span>first goal (5%)</span></div></div>';
+    h+='<p class="kv">BMI <b>'+c.bmi+'</b>'+(c.bmi>=30?' · protein worked out on a reference weight of <b>'+c.ref+' kg</b> (BMI 25)':'')+' · next goal '+c.g10+' kg (10%)</p>';
+    if(S.swaps.length){h+='<div class="swapprev">'+S.swaps.map(function(k,i){var t=swapText(k);return '<div><b>Swap '+(i+1)+':</b> <s>'+esc(t[0])+'</s> → '+esc(t[1])+'</div>'}).join("")+'</div>'}
+    else h+='<p class="hint">Pick two swaps.</p>';
+    var s=safety();if(s.length)h+='<div class="safety">'+s.map(function(x){return '<p>'+esc(x)+'</p>'}).join("")+'</div>';
+    $("sumBody").innerHTML=h;
+  }
+
+  // ---------- AI: show and apply what was heard ----------
+  function applyExtract(x,transcript){
+    S.extracted=x;if(transcript)S.transcript=transcript;
+    if(!x){return}
+    if(x.habits&&x.habits.length){S.habits=uniq(S.habits.concat(x.habits));setChecks("habits",S.habits)}
+    if(x.drugs&&x.drugs.length){S.drugs=uniq(S.drugs.concat(x.drugs));setChecks("drugs",S.drugs)}
+    if(x.flags&&x.flags.length){S.flags=uniq(S.flags.concat(x.flags));setChecks("flags",S.flags)}
+    if(x.diet&&!S.diet){S.diet=x.diet;var g=document.querySelector('.seg[data-name="diet"]');[].slice.call(g.children).forEach(function(b){b.classList.toggle("on",b.dataset.v===x.diet)})}
+    S.manualSwaps=false;autoSwaps();drawSwaps();draw();
+    var h='<h3>What we heard</h3>';
+    if(x.summary)h+='<p>'+esc(x.summary)+'</p>';
+    if(x.meals&&x.meals.length)h+='<ul style="margin-top:6px">'+x.meals.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul>';
+    var bits=[];if(x.chai_per_day!=null)bits.push("Chai: "+x.chai_per_day+" a day");if(x.protein_estimate_g!=null)bits.push("Protein now: about "+x.protein_estimate_g+" g a day");if(x.style)bits.push(x.style==="rule"?"Likes fixed rules":"Likes counting");
+    if(bits.length)h+='<p style="margin-top:6px"><b>'+esc(bits.join(" · "))+'</b></p>';
+    if(x.ask_next&&x.ask_next.length)h+='<h3 style="margin-top:10px">Still ask</h3><ul>'+x.ask_next.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul>';
+    if(transcript)h+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:.85rem">Full transcript</summary><div class="tr">'+esc(transcript)+'</div></details>';
+    h+='<p class="hint">Habits, medicines and warnings below have been ticked from this. Please check them.</p>';
+    $("ai").innerHTML=h;$("ai").style.display="block";
+  }
+  function aiError(m){$("aiErr").textContent=m;$("aiErr").style.display="block"}
+
+  $("readBtn").addEventListener("click",function(e){e.preventDefault();var t=$("story").value.trim();$("aiErr").style.display="none";
+    if(t.length<15){aiError("Please write a little more about what the patient eats.");return}
+    var b=this;b.disabled=true;b.textContent="Reading…";
+    api("extract",{text:t}).then(function(j){b.disabled=false;b.textContent="Read my notes";if(j.ok)applyExtract(j.extracted);else aiError(j.message||"Could not read the notes. Tick the habits by hand.")});
+  });
+
+  // ---------- recording ----------
+  var rec=null,chunks=[],t0=0,tick=null,stream=null;
+  function pickType(){var c=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];for(var i=0;i<c.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(c[i]))return c[i]}return ""}
+  function stopRec(){if(rec&&rec.state!=="inactive")rec.stop()}
+  $("recBtn").addEventListener("click",function(e){e.preventDefault();$("aiErr").style.display="none";
+    if(rec&&rec.state==="recording"){stopRec();return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){aiError("This browser cannot record. Please type the notes instead.");return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+      stream=s;chunks=[];var type=pickType();rec=type?new MediaRecorder(s,{mimeType:type}):new MediaRecorder(s);
+      rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data)};
+      rec.onstop=function(){clearInterval(tick);$("recOn").style.display="none";$("recBtn").textContent="Record again";stream.getTracks().forEach(function(t){t.stop()});send(new Blob(chunks,{type:rec.mimeType||type||"audio/webm"}))};
+      rec.start(1000);t0=Date.now();$("recOn").style.display="inline-flex";$("recBtn").textContent="Stop";
+      tick=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);$("recT").textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);if(s>=180)stopRec()},250);
+    }).catch(function(){aiError("The microphone was not allowed. Please allow it in the browser, or type the notes.")});
+  });
+  function send(blob){
+    if(blob.size<3000){aiError("That was too short. Please record again.");return}
+    var b=$("recBtn");b.disabled=true;b.textContent="Listening to the recording…";
+    var fr=new FileReader();fr.onload=function(){var b64=String(fr.result).split(",")[1]||"";
+      api("voice",{audio:b64,mediaType:blob.type,lang:$("sLang").value}).then(function(j){b.disabled=false;b.textContent="Record again";
+        if(!j.ok){aiError(j.message||"Could not read the recording.");return}
+        if(j.transcript&&!$("story").value.trim())$("story").value=j.transcript;
+        if(j.extracted)applyExtract(j.extracted,j.transcript);else{aiError("We got the words but could not sort them. Press \"Read my notes\".");}
+      });
+    };fr.readAsDataURL(blob);
+  }
+
+  // ---------- save ----------
+  var lastPatient=null;
+  $("saveBtn").addEventListener("click",function(e){e.preventDefault();$("saveErr").style.display="none";
+    var c=calc();if(!c){showErr("Please enter the weight (kg) and height (cm).");return}
+    if(!S.diet){showErr("Please choose what the patient eats: vegetarian, egg or non-veg.");return}
+    if(S.swaps.length!==2){showErr("Please pick exactly two swaps.");return}
+    var b=this;b.disabled=true;b.textContent="Making the card…";
+    var data={patient_label:$("pName").value,patient_phone:$("pPhone").value,age:$("pAge").value,sex:S.sex,weight_kg:$("pWt").value,height_cm:$("pHt").value,diet:S.diet,kidney:S.kidney,
+      drugs:S.drugs,flags:S.flags,habits:S.habits,swaps:S.swaps,story:$("story").value,transcript:S.transcript,extracted:S.extracted,card_lang:S.lang,
+      doctor_name:$("dName").value,doctor_clinic:$("dClinic").value,doctor_phone:$("dPhone").value,doctor_note:$("dNote").value};
+    api("save",data).then(function(j){b.disabled=false;b.textContent="Make the patient's card";
+      if(!j.ok){showErr(j.message||"Could not make the card. Please try again.");return}
+      try{localStorage.setItem("plate_doc",JSON.stringify({p:$("dPhone").value,c:$("dClinic").value,n:$("dName").value}))}catch(x){}
+      lastPatient={name:$("pName").value,phone:$("pPhone").value,lang:S.lang};done(j.url);
+    });
+  });
+  function showErr(m){$("saveErr").textContent=m;$("saveErr").style.display="block"}
+  function waText(lang,name,url,doc){
+    var t={en:"Hello "+name+". Here is your food plan from "+doc+". Open it on your phone and keep it: "+url,
+      ur:"السلام علیکم "+name+"۔ "+doc+" کی طرف سے آپ کا کھانے کا منصوبہ۔ فون پر کھولیں اور سنبھال کر رکھیں: "+url,
+      hi:"नमस्ते "+name+"। "+doc+" की ओर से आपका खाने का प्लान। फ़ोन पर खोलें और संभालकर रखें: "+url,
+      te:"నమస్కారం "+name+". "+doc+" నుండి మీ ఆహార ప్రణాళిక. ఫోన్‌లో తెరిచి దాచుకోండి: "+url};
+    return t[lang]||t.en;
+  }
+  function phone91(p){var d=String(p||"").replace(/\D/g,"").slice(-10);return d.length===10?"91"+d:""}
+  function done(url){
+    $("done").style.display="block";$("doneLink").textContent=url;$("openBtn").href=url;$("qr").innerHTML="";
+    try{new QRCode($("qr"),{text:url,width:150,height:150,colorDark:"#2c3419",colorLight:"#ffffff"})}catch(x){}
+    var p=phone91(lastPatient.phone),msg=encodeURIComponent(waText(lastPatient.lang,lastPatient.name||"",url,$("dName").value));
+    $("waBtn").href=(p?"https://wa.me/"+p:"https://wa.me/")+"?text="+msg;
+    $("done").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("copyBtn").addEventListener("click",function(){var t=$("doneLink").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$("copyBtn").textContent="Copied"}).catch(function(){prompt("Copy this link",t)})});
+  $("againBtn").addEventListener("click",function(){
+    ["pName","pPhone","pAge","pWt","pHt","story"].forEach(function(i){$(i).value=""});$("dNote").value="";
+    S.habits=[];S.swaps=[];S.drugs=[];S.flags=[];S.extracted=null;S.transcript="";S.diet=null;S.sex=null;S.manualSwaps=false;
+    setChecks("habits",[]);setChecks("drugs",[]);setChecks("flags",[]);
+    [].slice.call(document.querySelectorAll('.seg[data-name="diet"] button,.seg[data-name="sex"] button')).forEach(function(b){b.classList.remove("on")});
+    $("ai").style.display="none";$("done").style.display="none";drawSwaps();draw();window.scrollTo(0,0);
+  });
+
+  // ---------- my patients ----------
+  var NAMES={kept:"kept",some:"sometimes",not:"not yet"};
+  function loadList(){
+    api("list").then(function(j){
+      if(!j.ok){$("listBody").innerHTML='<p class="empty">Could not load your patients.</p>';return}
+      if(!j.plans.length){$("listBody").innerHTML='<p class="empty">No patients yet. Make the first card under "New plan".</p>';return}
+      var h='<table class="pl"><thead><tr><th>Patient</th><th>Two swaps</th><th>Check-ins</th><th></th></tr></thead><tbody>';
+      j.plans.forEach(function(p){
+        var d=new Date(p.created_at),days=Math.round((Date.now()-d)/864e5);
+        var ck=p.checkins.length?p.checkins.map(function(c){return '<div style="margin-bottom:3px"><span style="color:#5a6b7a;font-size:.78rem">Day '+c.day_no+'</span> <span class="pill '+(c.swap1||"")+'">1: '+(NAMES[c.swap1]||"–")+'</span><span class="pill '+(c.swap2||"")+'">2: '+(NAMES[c.swap2]||"–")+'</span>'+(c.weight_kg?' <b>'+c.weight_kg+' kg</b>':'')+(c.note?'<div style="font-size:.8rem;color:#334">“'+esc(c.note)+'”</div>':'')+'</div>'}).join(""):'<span style="color:#5a6b7a">None yet</span>';
+        var url="https://caspianobesity.com/c/"+p.code,ph=phone91(p.patient_phone);
+        var rem={en:"Hello "+(p.patient_label||"")+". A quick check: how did your two food changes go this week? Tap here and tell your doctor: "+url,
+          ur:"السلام علیکم "+(p.patient_label||"")+"۔ اس ہفتے آپ کی دو تبدیلیاں کیسی رہیں؟ یہاں دبا کر ڈاکٹر کو بتائیں: "+url,
+          hi:"नमस्ते "+(p.patient_label||"")+"। इस हफ़्ते आपके दो बदलाव कैसे रहे? यहाँ दबाकर डॉक्टर को बताएँ: "+url,
+          te:"నమస్కారం "+(p.patient_label||"")+". ఈ వారం మీ రెండు మార్పులు ఎలా ఉన్నాయి? ఇక్కడ నొక్కి డాక్టర్‌కు చెప్పండి: "+url}[p.card_lang]||"";
+        h+='<tr><td><b>'+esc(p.patient_label||"(no name)")+'</b><div style="font-size:.78rem;color:#5a6b7a">'+d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+' · '+days+' days ago'+(p.weight_kg?' · '+p.weight_kg+' kg':'')+' · goal −'+p.goal5_kg+' kg</div>'+(p.lastView?'<div style="font-size:.74rem;color:#2f7d4f">Card opened '+new Date(p.lastView).toLocaleDateString("en-IN",{day:"numeric",month:"short"})+'</div>':'<div style="font-size:.74rem;color:#9a5b00">Card not opened yet</div>')+'</td>'+
+          '<td style="font-size:.84rem">'+(p.swaps||[]).map(function(k,i){return (i+1)+". "+esc(swapText(k)[1])}).join("<br>")+'</td><td>'+ck+'</td>'+
+          '<td style="white-space:nowrap"><a class="mini" target="_blank" rel="noopener" href="'+(ph?"https://wa.me/"+ph:"https://wa.me/")+'?text='+encodeURIComponent(rem)+'">Remind</a><a class="mini" target="_blank" rel="noopener" href="/c/'+p.code+'">Card</a><button class="mini" data-arch="'+p.code+'">Remove</button></td></tr>';
+      });
+      $("listBody").innerHTML=h+'</tbody></table>';
+    });
+  }
+  $("listBody").addEventListener("click",function(e){var b=e.target.closest("[data-arch]");if(!b)return;if(!confirm("Remove this patient from your list? The card link will stop working."))return;api("archive",{code:b.dataset.arch}).then(loadList)});
+
+  // ---------- tabs and start ----------
+  [].slice.call(document.querySelectorAll(".tab[data-t]")).forEach(function(t){t.addEventListener("click",function(){
+    [].slice.call(document.querySelectorAll(".tab[data-t]")).forEach(function(x){x.classList.toggle("on",x===t)});
+    $("pNew").style.display=t.dataset.t==="new"?"block":"none";$("pList").style.display=t.dataset.t==="list"?"block":"none";if(t.dataset.t==="list")loadList();
+  })});
+  api("me").then(function(j){
+    if(!j.ok){$("gate").style.display="block";return}
+    $("who").innerHTML=esc(j.doctor.name)+'<br><a href="/me" style="color:#f39a80">My course</a>';
+    $("tabs").style.display="flex";$("pNew").style.display="block";
+    var saved={};try{saved=JSON.parse(localStorage.getItem("plate_doc")||"{}")}catch(x){}
+    $("dName").value=saved.n||j.doctor.name;$("dClinic").value=saved.c||j.doctor.clinic||"";$("dPhone").value=saved.p||"";
+    if(location.hash==="#list"){document.querySelector('.tab[data-t="list"]').click()}
+    drawSwaps();draw();
+  }).catch(function(){$("gate").style.display="block"});
+})();
+</script>
+</body></html>

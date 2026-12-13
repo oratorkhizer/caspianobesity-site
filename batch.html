@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Plate tool: batch view | CASPIAN</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Spectral:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Public Sans",system-ui,sans-serif;background:#f4f5f0;color:#14202e;line-height:1.5}
+header{background:#4f5d2f;color:#fff;padding:14px 20px;font-weight:800;letter-spacing:.15em}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+h1{font-family:Spectral,serif;color:#2c3419;font-size:1.9rem}
+.card{background:#fff;border:1px solid #e2e6ea;border-radius:14px;padding:18px;margin-top:16px;overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.kpi{background:#fff;border:1px solid #e2e6ea;border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:1.7rem;color:#2c3419}.kpi span{font-size:.8rem;color:#5a6b7a}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#5a6b7a;padding:8px;border-bottom:1px solid #e2e6ea}
+td{padding:8px;border-bottom:1px solid #f0f1f2;vertical-align:top}
+.bar{height:10px;border-radius:5px;background:#eef0e6;overflow:hidden;display:flex;min-width:120px}
+.bar i{display:block;height:100%}
+input{font:inherit;padding:10px 12px;border:1.5px solid #cfd8e2;border-radius:10px}
+button{font:inherit;font-weight:800;padding:10px 16px;border:0;border-radius:10px;background:#e76f51;color:#fff;cursor:pointer}
+.muted{color:#5a6b7a;font-size:.85rem}
+</style></head><body>
+<header>CASPIAN · PLATE TOOL · BATCH VIEW</header>
+<main>
+  <div id="gate"><h1>Batch view</h1><p class="muted" style="margin:8px 0 14px">Course admin passcode.</p><input type="password" id="key" autocomplete="current-password"/> <button id="go">Open</button><p id="gm" class="muted" style="margin-top:8px"></p></div>
+  <div id="out" style="display:none">
+    <h1>Which swaps patients keep</h1>
+    <p class="muted">Every plan made by course doctors, and the weekly check-ins from patients. Use this in class: which swaps stick, which fail, which doctors are using the tool.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h3>Swaps, ranked by how often patients keep them</h3><table id="swaps"></table></div>
+    <div class="card"><h3>Doctors</h3><table id="docs"></table></div>
+    <div class="card"><h3>Myths sent in by doctors</h3><table id="myths"></table></div>
+  </div>
+</main>
+<script src="/plate-i18n.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},P=window.PLATE;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+  function load(){var k=$("key").value;$("gm").textContent="Loading…";
+    fetch("/api/plate?do=batch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k})}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok){$("gm").textContent=j.message||"Wrong passcode.";return}
+      try{sessionStorage.setItem("pb_k",k)}catch(e){}
+      $("gate").style.display="none";$("out").style.display="block";draw(j);
+    })}
+  $("go").onclick=load;$("key").onkeydown=function(e){if(e.key==="Enter")load()};
+  try{var s=sessionStorage.getItem("pb_k");if(s){$("key").value=s;load()}}catch(e){}
+  function draw(j){
+    var byPlan={};j.checks.forEach(function(c){(byPlan[c.plan_id]=byPlan[c.plan_id]||[]).push(c)});
+    var S={};P.SWAPS.forEach(function(s){S[s.key]={n:0,kept:0,some:0,not:0}});
+    var docs={},withCheck=0,lost=[];
+    j.plans.forEach(function(p){
+      var d=docs[p.doctor]=docs[p.doctor]||{plans:0,checked:0};d.plans++;
+      var cs=byPlan[p.id]||[];if(cs.length){withCheck++;d.checked++}
+      (p.swaps||[]).forEach(function(k,i){if(!S[k])return;S[k].n++;cs.forEach(function(c){var v=i===0?c.swap1:c.swap2;if(v)S[k][v]++})});
+      var ws=cs.filter(function(c){return c.weight_kg}).map(function(c){return c.weight_kg});
+      if(ws.length&&p.weight_kg)lost.push(p.weight_kg-ws[ws.length-1]);
+    });
+    var avg=lost.length?(lost.reduce(function(a,b){return a+b},0)/lost.length).toFixed(1):"–";
+    $("kpis").innerHTML=[[j.plans.length,"plans made"],[Object.keys(docs).length,"doctors using it"],[withCheck,"patients who checked in"],[j.checks.length,"check-ins"],[avg+(lost.length?" kg":""),"average change ("+lost.length+" with weights)"]].map(function(x){return '<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");
+    var rows=P.SWAPS.map(function(s){var v=S[s.key],t=v.kept+v.some+v.not;return {s:s,v:v,t:t,rate:t?v.kept/t:-1}}).sort(function(a,b){return b.rate-a.rate||b.v.n-a.v.n});
+    $("swaps").innerHTML='<tr><th>Swap</th><th>Plans</th><th>Answers</th><th>Kept / sometimes / not yet</th></tr>'+rows.map(function(r){var t=r.t||1;
+      return '<tr><td><b>'+esc(r.s.en[1])+'</b><div class="muted">'+esc(r.s.habit)+'</div></td><td>'+r.v.n+'</td><td>'+r.t+'</td><td><div class="bar"><i style="width:'+(r.v.kept/t*100)+'%;background:#2f7d4f"></i><i style="width:'+(r.v.some/t*100)+'%;background:#e0a100"></i><i style="width:'+(r.v.not/t*100)+'%;background:#c9806a"></i></div><div class="muted">'+(r.t?Math.round(r.v.kept/t*100)+'% kept':'no answers yet')+'</div></td></tr>'}).join("");
+    $("docs").innerHTML='<tr><th>Doctor</th><th>Plans</th><th>Patients who checked in</th></tr>'+Object.keys(docs).sort(function(a,b){return docs[b].plans-docs[a].plans}).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+docs[k].plans+'</td><td>'+docs[k].checked+'</td></tr>'}).join("");
+    $("myths").innerHTML='<tr><th>Belief</th><th>Words used</th><th>Area</th><th>Doctor</th><th>Their answer</th></tr>'+(j.myths.length?j.myths.map(function(m){return '<tr><td><b>'+esc(m.myth)+'</b></td><td>'+esc(m.heard_as)+'</td><td>'+esc(m.region)+'</td><td>'+esc(m.doctor)+'</td><td>'+esc(m.counter)+'</td></tr>'}).join(""):'<tr><td colspan="5" class="muted">None yet.</td></tr>');
+  }
+})();
+</script></body></html>

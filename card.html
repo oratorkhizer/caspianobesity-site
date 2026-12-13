@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#4f5d2f"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Your food plan</title>
+<meta name="description" content="Your personal food plan from your doctor: your plate, two changes, your protein and your first goal."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Your food plan from your doctor"/>
+<meta property="og:description" content="Your plate, your two changes and your first goal. Open it on your phone and keep it."/>
+<meta property="og:image" content="https://caspianobesity.com/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Spectral:wght@700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--olive:#4f5d2f;--olive-d:#2c3419;--coral:#e76f51;--coral-d:#a8432a;--cream:#f7f4ec;--ink:#14202e;--muted:#5a6b7a;--line:#e5e2d8}
+body{font-family:"Public Sans",system-ui,Arial,sans-serif;color:var(--ink);background:#efede6;line-height:1.6;-webkit-font-smoothing:antialiased}
+html[lang=ur] body{font-family:"Noto Nastaliq Urdu","Public Sans",serif;line-height:2.1}
+html[lang=hi] body{font-family:"Noto Sans Devanagari","Public Sans",sans-serif}
+html[lang=te] body{font-family:"Noto Sans Telugu","Public Sans",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 0 40px}
+.top{background:var(--olive);color:#fff;padding:22px 22px 26px;border-radius:0 0 26px 26px}
+.langs{display:flex;gap:6px;justify-content:flex-end;margin-bottom:14px;flex-wrap:wrap}
+.langs button{font:inherit;font-size:.8rem;font-weight:700;color:#e8edd7;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 11px;cursor:pointer;line-height:1.6}
+.langs button.on{background:#fff;color:var(--olive-d)}
+.kick{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:#f3b49f}
+html[lang=ur] .kick{letter-spacing:0;font-size:.9rem}
+.top h1{font-family:Spectral,Georgia,serif;font-size:2.1rem;line-height:1.15;margin:4px 0 8px}
+html[lang=ur] .top h1,html[lang=hi] .top h1,html[lang=te] .top h1{font-family:inherit;font-size:1.8rem}
+.top p{color:#e8edd7;font-size:.98rem}
+.doc{margin-top:14px;font-size:.85rem;color:#dfe6c9;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
+.doc b{color:#fff;font-size:.98rem}
+.sec{background:#fff;margin:14px 14px 0;border-radius:18px;padding:18px;border:1px solid var(--line)}
+.sec h2{font-size:1.08rem;color:var(--olive-d);margin-bottom:2px}
+.sub{font-size:.85rem;color:var(--muted);margin-bottom:12px}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hand{background:var(--cream);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.hand svg{flex:none}
+.hand b{display:block;color:var(--coral-d);font-size:.98rem}
+.hand span{font-size:.82rem;color:#334;display:block;line-height:1.45}
+.plate{display:flex;justify-content:center;margin:4px 0 12px}
+.swap{border:1.5px solid #ecdccb;border-radius:14px;padding:12px 14px;margin-top:10px;background:#fffaf4}
+.swap .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;align-items:center;justify-content:center;font-size:.8rem;margin-inline-end:8px;font-family:"Public Sans",sans-serif}
+.swap .from{color:var(--muted);font-size:.86rem;margin-top:6px}
+.swap .from s{text-decoration-color:#c9806a}
+.swap .to{font-weight:700;color:var(--olive-d);font-size:1.02rem;margin-top:2px}
+.big{font-size:1.9rem;font-weight:800;color:var(--olive-d);line-height:1.1;font-family:"Public Sans",sans-serif}
+.foods{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:10px;font-size:.92rem}
+.foods .g{font-weight:800;color:var(--coral-d);font-family:"Public Sans",sans-serif;white-space:nowrap}
+.foods div{padding:6px 0;border-bottom:1px dashed #e7e3d6}
+.goal{display:flex;align-items:center;gap:14px}
+.goal .ring{flex:none;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--coral) 0 18%,#f1e6da 18% 100%);display:flex;align-items:center;justify-content:center}
+.goal .ring div{width:64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--olive-d);font-family:"Public Sans",sans-serif;font-size:1.05rem}
+.q{margin-top:14px}
+.q label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{font:inherit;font-size:.88rem;font-weight:700;padding:9px 13px;border-radius:12px;border:1.5px solid #d8d4c7;background:#fff;color:#334;cursor:pointer;line-height:1.5}
+.opts button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+input,textarea{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1.5px solid #d8d4c7;border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.send{display:block;width:100%;margin-top:14px;font:inherit;font-weight:800;font-size:1.02rem;padding:14px;border-radius:14px;border:0;background:var(--coral);color:#fff;cursor:pointer}
+.send[disabled]{opacity:.6}
+.ok{display:none;background:#e9f3ea;color:#1f5a35;border-radius:12px;padding:12px;margin-top:12px;font-weight:600}
+.err{display:none;background:#fdefe9;color:#8a3420;border-radius:12px;padding:10px;margin-top:10px}
+.hist{margin-top:12px;font-size:.84rem;color:var(--muted)}
+.hist span{display:inline-block;background:var(--cream);border-radius:8px;padding:3px 8px;margin:2px}
+.trust{margin:14px;background:#f3f6ec;border:1px solid #dfe6c9;border-radius:16px;padding:14px 16px;color:var(--olive-d);font-weight:600;font-size:.95rem}
+.foot{display:flex;gap:8px;margin:14px;flex-wrap:wrap}
+.foot a,.foot button{flex:1;text-align:center;font:inherit;font-weight:700;font-size:.9rem;padding:11px;border-radius:12px;border:1.5px solid var(--olive);background:#fff;color:var(--olive-d);text-decoration:none;cursor:pointer;line-height:1.5}
+.keep{text-align:center;color:var(--muted);font-size:.8rem;margin:0 18px}
+.brand{text-align:center;color:#8a8f86;font-size:.72rem;margin-top:16px;font-family:"Public Sans",sans-serif;letter-spacing:.08em}
+.missing{max-width:460px;margin:80px auto;text-align:center;padding:20px}
+@media print{.langs,.foot,#check,.keep{display:none}body{background:#fff}.sec{break-inside:avoid}}
+</style>
+</head><body>
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <div class="langs" id="langs"></div>
+    <div class="kick" data-t="kicker"></div>
+    <h1 id="hTitle"></h1>
+    <p data-t="intro"></p>
+    <div class="doc" id="doc"></div>
+  </div>
+
+  <div class="sec">
+    <h2 data-t="handsTitle"></h2>
+    <div class="sub" data-t="handsSub"></div>
+    <div class="plate"><svg width="190" height="190" viewBox="0 0 190 190" aria-hidden="true">
+      <circle cx="95" cy="95" r="92" fill="#f4f1e8" stroke="#ddd6c4" stroke-width="2"/>
+      <circle cx="95" cy="95" r="78" fill="#fff"/>
+      <path d="M95 95 L95 17 A78 78 0 0 1 95 173 Z" fill="#8fb35a"/>
+      <path d="M95 95 L95 173 A78 78 0 0 1 17 95 Z" fill="#e9b872"/>
+      <path d="M95 95 L17 95 A78 78 0 0 1 95 17 Z" fill="#e47e5e"/>
+      <text x="134" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Public Sans,sans-serif">½</text>
+      <text x="62" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Public Sans,sans-serif">¼</text>
+      <text x="62" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Public Sans,sans-serif">¼</text>
+    </svg></div>
+    <div class="hands">
+      <div class="hand"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="3" y="6" width="24" height="20" rx="9" fill="#e47e5e"/></svg><div><b data-t="palm"></b><span data-t="palmWhat"></span></div></div>
+      <div class="hand"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="15" r="8" fill="#8fb35a"/><circle cx="21" cy="15" r="8" fill="#a6c773"/></svg><div><b data-t="fists"></b><span data-t="fistsWhat"></span></div></div>
+      <div class="hand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 12 Q15 30 27 12 Z" fill="#e9b872"/></svg><div><b data-t="cupped"></b><span data-t="cuppedWhat"></span></div></div>
+      <div class="hand"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="10" y="4" width="10" height="22" rx="5" fill="#d9a13b"/></svg><div><b data-t="thumb"></b><span data-t="thumbWhat"></span></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2 data-t="swapsTitle"></h2>
+    <div class="sub" data-t="swapsSub"></div>
+    <div id="swaps"></div>
+  </div>
+
+  <div class="sec">
+    <h2 data-t="proteinTitle"></h2>
+    <div class="big" id="pBig"></div>
+    <p id="pLine" style="margin-top:6px"></p>
+    <h2 style="margin-top:14px;font-size:.98rem" data-t="foodsTitle"></h2>
+    <div class="foods" id="foods"></div>
+  </div>
+
+  <div class="sec">
+    <h2 data-t="goalTitle"></h2>
+    <div class="goal"><div class="ring"><div id="gKg"></div></div><div><p id="gLine"></p><p id="gNext" style="color:var(--muted);font-size:.88rem;margin-top:4px"></p></div></div>
+  </div>
+
+  <div class="sec" id="check">
+    <h2 data-t="checkTitle"></h2>
+    <div class="sub" data-t="checkSub"></div>
+    <div class="q"><label id="q1"></label><div class="opts" data-q="swap1"></div></div>
+    <div class="q"><label id="q2"></label><div class="opts" data-q="swap2"></div></div>
+    <div class="q"><label data-t="proteinQ"></label><div class="opts" data-q="protein"></div></div>
+    <div class="q"><label data-t="weightQ" for="wt"></label><input id="wt" type="number" inputmode="decimal" min="25" max="300" step="0.1" style="max-width:160px" dir="ltr"/></div>
+    <div class="q"><label data-t="noteQ" for="note"></label><textarea id="note" maxlength="500"></textarea></div>
+    <button class="send" id="sendBtn" data-t="send"></button>
+    <div class="ok" id="ok" data-t="thanks"></div>
+    <div class="err" id="err"></div>
+    <div class="hist" id="hist"></div>
+  </div>
+
+  <div class="trust" data-t="trust"></div>
+  <div class="foot">
+    <a id="waShare" target="_blank" rel="noopener" data-t="share"></a>
+    <button onclick="window.print()" data-t="print"></button>
+  </div>
+  <p class="keep" data-t="save"></p>
+  <p class="brand">CASPIAN CERTIFICATE IN OBESITY MEDICINE</p>
+</div>
+<div class="missing" id="missing" style="display:none">
+  <h1 style="font-family:Spectral,serif;color:#2c3419">This card is not available</h1>
+  <p style="color:#5a6b7a;margin-top:10px">Please ask your doctor to send the link again.</p>
+</div>
+
+<script src="/plate-i18n.js"></script>
+<script>
+(function(){
+  var P=window.PLATE,$=function(i){return document.getElementById(i)},D=null,L="en",ANS={};
+  var code=(location.pathname.match(/\/c\/([a-z2-9]{7})/i)||[])[1]||new URLSearchParams(location.search).get("c")||"";
+  code=String(code).toLowerCase();
+  function t(k){return (P.UI[L]&&P.UI[L][k])||P.UI.en[k]||""}
+  function fill(s,o){return s.replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+  function swap(k){var s=P.SWAPS.filter(function(x){return x.key===k})[0];return s?(s[L]||s.en):["",""]}
+
+  function render(){
+    var meta=P.LANGS[L]||P.LANGS.en;
+    document.documentElement.lang=L;document.documentElement.dir=meta.dir;
+    [].slice.call(document.querySelectorAll("[data-t]")).forEach(function(e){e.textContent=t(e.dataset.t)});
+    $("langs").innerHTML=Object.keys(P.LANGS).map(function(k){return '<button data-l="'+k+'" class="'+(k===L?"on":"")+'" lang="'+k+'">'+esc(P.LANGS[k].name)+'</button>'}).join("");
+    $("hTitle").textContent=D.first?(t("hello")+" "+D.first):t("title");
+    var d=D.doctor||{};
+    $("doc").innerHTML=esc(t("madeBy"))+'<br><b dir="ltr">'+esc(d.name)+'</b>'+(d.qualification?' <span dir="ltr">'+esc(d.qualification)+'</span>':'')+(d.clinic?'<br><span dir="ltr">'+esc(d.clinic)+'</span>':'')+(d.phone?'<br><a dir="ltr" style="color:#fff" href="tel:'+esc(d.phone.replace(/\s/g,""))+'">'+esc(d.phone)+'</a>':'');
+    $("swaps").innerHTML=(D.swaps||[]).map(function(k,i){var s=swap(k);return '<div class="swap"><div class="to"><span class="n">'+(i+1)+'</span>'+esc(t("swapTo"))+': '+esc(s[1])+'</div><div class="from">'+esc(t("swapFrom"))+': <s>'+esc(s[0])+'</s></div></div>'}).join("");
+    $("pBig").innerHTML='<span dir="ltr">'+(D.lo===D.hi?D.lo:D.lo+"–"+D.hi)+' g</span>';
+    $("pLine").textContent=D.kidney==="reduced"?t("proteinKidney"):fill(t("proteinLine"),{lo:D.lo,hi:D.hi,meal:D.meal});
+    var list=P.FOODS.veg.slice();if(D.diet==="egg"||D.diet==="nonveg")list=P.FOODS.egg.concat(list);if(D.diet==="nonveg")list=P.FOODS.nonveg.concat(list);
+    $("foods").innerHTML=list.map(function(f){return '<div>'+esc(f[L]||f.en)+'</div><div class="g" dir="ltr">'+f.g+' g</div>'}).join("");
+    $("gKg").innerHTML='<span dir="ltr">−'+D.goal5+' kg</span>';
+    $("gLine").textContent=fill(t("goalLine"),{kg:D.goal5});$("gNext").textContent=fill(t("goalNext"),{kg:D.goal10});
+    var s1=swap((D.swaps||[])[0]),s2=swap((D.swaps||[])[1]);
+    $("q1").textContent="1. "+s1[1];$("q2").textContent="2. "+s2[1];
+    var O3=[["kept","kept"],["some","some"],["not","notYet"]],OP=[["yes","yes"],["mostly","mostly"],["no","no"]];
+    [].slice.call(document.querySelectorAll(".opts")).forEach(function(g){var q=g.dataset.q,opts=q==="protein"?OP:O3;
+      g.innerHTML=opts.map(function(o){return '<button data-v="'+o[0]+'" class="'+(ANS[q]===o[0]?"on":"")+'">'+esc(t(o[1]))+'</button>'}).join("")});
+    var c=D.checkins||[];
+    $("hist").innerHTML=c.length?esc(t("sinceLast"))+': '+c.map(function(x){var w=Math.max(1,Math.round(x.day_no/7));var m={kept:"✓",some:"~",not:"·"};return '<span dir="ltr">'+esc(t("dayLabel"))+' '+w+' '+(m[x.swap1]||"")+(m[x.swap2]||"")+(x.weight_kg?" "+x.weight_kg+" kg":"")+'</span>'}).join(""):"";
+    var url="https://caspianobesity.com/c/"+D.code;
+    $("waShare").href="https://wa.me/?text="+encodeURIComponent(t("title")+": "+url);
+    document.title=t("title")+(d.name?" · "+d.name:"");
+  }
+  document.addEventListener("click",function(e){
+    var lb=e.target.closest("#langs button");if(lb){L=lb.dataset.l;try{localStorage.setItem("plate_lang_"+code,L)}catch(x){}render();return}
+    var ob=e.target.closest(".opts button");if(ob){ANS[ob.parentNode.dataset.q]=ob.dataset.v;render();}
+  });
+  $("sendBtn").addEventListener("click",function(){
+    $("err").style.display="none";
+    if(!ANS.swap1&&!ANS.swap2&&!ANS.protein&&!$("wt").value&&!$("note").value.trim()){$("err").textContent=t("checkSub");$("err").style.display="block";return}
+    var b=this;b.disabled=true;
+    fetch("/api/plate?do=checkin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,swap1:ANS.swap1,swap2:ANS.swap2,protein:ANS.protein,weight:$("wt").value,note:$("note").value})})
+      .then(function(r){return r.json()}).then(function(j){b.disabled=false;
+        if(j.ok){$("ok").style.display="block";b.style.display="none";(D.checkins=D.checkins||[]).push({day_no:Math.round((Date.now()-new Date(D.created))/864e5),swap1:ANS.swap1,swap2:ANS.swap2,weight_kg:+$("wt").value||null});render()}
+        else{$("err").textContent=j.message||"Please try again.";$("err").style.display="block"}
+      }).catch(function(){b.disabled=false;$("err").textContent="No internet. Please try again.";$("err").style.display="block"});
+  });
+  if(!/^[a-z2-9]{7}$/.test(code)){$("missing").style.display="block";return}
+  fetch("/api/plate?do=card&c="+code).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok){$("missing").style.display="block";return}
+    D=j;var saved=null;try{saved=localStorage.getItem("plate_lang_"+code)}catch(x){}
+    L=(saved&&P.LANGS[saved])?saved:(P.LANGS[j.lang]?j.lang:"en");
+    $("app").style.display="block";render();
+  }).catch(function(){$("missing").style.display="block"});
+})();
+</script>
+</body></html>

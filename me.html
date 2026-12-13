@@ -168,6 +168,12 @@ footer a{color:#c9d3a8}
    <p class="muted small" style="margin-top:10px">You need 10 of the 12 modules in person for the certificate.</p>
   </div>
 
+  <div class="card">
+   <h2>Your OPD tools</h2>
+   <p class="muted small">From Module 5. The plate builder gives one patient their own plate, two swaps, a protein target and a first goal, on their phone in English, Urdu, Hindi or Telugu. The myth library has kind answers to send on WhatsApp.</p>
+   <div class="row"><a class="btn btn-c" href="/plate">Plate builder</a> <a class="btn btn-o" href="/myths">Myth library</a></div>
+  </div>
+
   <div class="card" id="fbCard">
    <h2>Give feedback on a module</h2>
    <p class="muted small">Two minutes. Anonymous unless you choose to add your name.</p>
@@ -488,11 +494,16 @@ footer a{color:#c9d3a8}
   function loadMe(){
     api("me").then(function(j){
       if(j.disabled){ show("off"); return; }
-      if(j.ok){ window.__meName=j.person&&j.person.name; render(j); window.scrollTo(0,0); return; }
+      if(j.ok){
+        // Came from a course tool (e.g. /plate)? Go back there once signed in.
+        var back=""; try{ back=sessionStorage.getItem("co_back")||""; }catch(e){}
+        if(/^\/(plate|myths)(\/|$|\?)/.test(back)){ try{ sessionStorage.removeItem("co_back"); }catch(e){} location.replace(back); return; }
+        window.__meName=j.person&&j.person.name; render(j); window.scrollTo(0,0); return; }
       showOut();
     }).catch(function(){ showOut(); });
   }
 
+  try{ var bq=new URLSearchParams(location.search).get("back"); if(bq&&/^\/(plate|myths)(\/|$|\?)/.test(bq)) sessionStorage.setItem("co_back",bq); }catch(e){}
   api("config").then(function(c){
     cfg=c||cfg;
     if(cfg.enabled===false){ show("off"); return; }
