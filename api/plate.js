@@ -5,7 +5,6 @@
 // in English, Urdu, Hindi or Telugu and checks in once a week from it.
 //
 //   GET  /api/plate?do=me                      signed-in doctor (or 401)
-//   POST /api/plate?do=extract {text}                    -> extracted story from typed notes
 //   POST /api/plate?do=save    {plan}                    -> { code, url }
 //   GET  /api/plate?do=list                              -> the doctor's patients + check-ins
 //   POST /api/plate?do=archive {code}
@@ -13,10 +12,6 @@
 //   POST /api/plate?do=checkin {c, swap1, swap2, protein, weight, note}
 //   POST /api/plate?do=myth    {myth, heard_as, region}  -> doctor adds a myth they hear
 //   POST /api/plate?do=batch   {key}                     -> admin: swaps kept across the batch
-//
-// AI: Vercel AI Gateway, authenticated with the deployment's OIDC token
-// (x-vercel-oidc-token header), or AI_GATEWAY_API_KEY if one is ever set.
-// Extraction of typed notes: anthropic/claude-sonnet-5.5.
 //
 // Env vars: SUPABASE_URL, SUPABASE_SERVICE_KEY, SIGNIN_PEPPER, ADMIN_KEY
 import crypto from "crypto";
@@ -28,8 +23,6 @@ const ADMIN_KEY = process.env.ADMIN_KEY;
 const FACULTY_KEY = process.env.PLATE_FACULTY_KEY || "";
 // Faculty (course organiser and teachers) are not applicants, so they use a passcode instead of /me sign-in.
 const FACULTY = { id: null, faculty: true, salutation: "Dr", full_name: "Khizer Hussain Junaidy", qualification: "Diabetologist & Bariatric Physician", council: "", registration_no: "", workplace: "Caspian Healthcare", city: "Hyderabad" };
-const GATEWAY = "https://ai-gateway.vercel.sh";
-const LLM_MODEL = "anthropic/claude-sonnet-5.5";
 
 const SWAP_KEYS = ["chai", "late_biryani", "rice_heap", "fried_snacks", "sweets", "drinks", "maida",
   "no_protein_breakfast", "late_heavy_dinner", "oil", "night_shift", "feasts"];
@@ -164,65 +157,6 @@ function newCode() {
 }
 
 // ---------------------------------------------------------------------------
-// AI Gateway
-function gatewayToken(req) {
-  return String(req.headers["x-vercel-oidc-token"] || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || "");
-}
-const EXTRACT_PROMPT = `You help an Indian doctor (Hyderabad) turn what a patient with obesity said about their eating into a short, structured food history.
-The patient may speak Urdu, Hindi, Telugu, English or a mix. Use only what was said. Do not invent.
-Reply with ONE JSON object and nothing else, with these keys:
-"habits": array, any of ${JSON.stringify(SWAP_KEYS)} that clearly apply
-  (chai = sweet chai 2+ times a day; late_biryani = biryani or heavy meal after 10 pm; rice_heap = rice fills most of the plate;
-   fried_snacks = fried snacks most evenings; sweets = sweets most days; drinks = juice or cold drinks most days; maida = bread/naan/bakery often;
-   no_protein_breakfast = breakfast with almost no protein; late_heavy_dinner = big late dinner then sleep; oil = lots of oil/ghee;
-   night_shift = works night shifts and eats on shift; feasts = frequent weddings or dawats),
-"diet": "veg" | "egg" | "nonveg" | null,
-"chai_per_day": number or null,
-"meals": array of up to 6 short English strings, one per eating time, e.g. "9 am: 2 parathas, sweet chai",
-"protein_estimate_g": rough grams of protein per day from what was described, number or null,
-"style": "rule" if they like fixed rules (e.g. nothing after 8 pm), "count" if they like counting, or null,
-"drugs": array, any of ${JSON.stringify(DRUG_KEYS)} mentioned,
-"flags": array, any of ${JSON.stringify(FLAG_KEYS)} that the words suggest (binge = loss-of-control eating; guilt = guilt or shame after eating; restriction = cutting out whole food groups or skipping meals to control weight; purging; pregnancy; breastfeeding; low_mood),
-"suggested_swaps": the two habits from "habits" whose change would help most and that this person can keep,
-"summary": 2 or 3 short plain English sentences for the doctor,
-"ask_next": up to 3 short questions the doctor should still ask (missing facts).`;
-
-async function extract(req, text) {
-  const token = gatewayToken(req);
-  if (!token) throw new Error("no-ai");
-  const r = await fetch(`${GATEWAY}/v1/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: LLM_MODEL,
-      max_tokens: 1200,
-      temperature: 0,
-      messages: [{ role: "system", content: EXTRACT_PROMPT }, { role: "user", content: `What the patient said:\n"""${text.slice(0, 6000)}"""` }],
-    }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`llm ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
-  const out = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "");
-  const m = out.match(/\{[\s\S]*\}/);
-  if (!m) throw new Error("llm-shape");
-  const x = JSON.parse(m[0]);
-  const pick = (arr, allowed) => (Array.isArray(arr) ? arr.filter((k) => allowed.includes(k)) : []);
-  return {
-    habits: pick(x.habits, SWAP_KEYS),
-    diet: ["veg", "egg", "nonveg"].includes(x.diet) ? x.diet : null,
-    chai_per_day: num(x.chai_per_day, 0, 30),
-    meals: (Array.isArray(x.meals) ? x.meals : []).slice(0, 6).map((s) => clip(s, 140)),
-    protein_estimate_g: num(x.protein_estimate_g, 0, 400),
-    style: ["rule", "count"].includes(x.style) ? x.style : null,
-    drugs: pick(x.drugs, DRUG_KEYS),
-    flags: pick(x.flags, FLAG_KEYS),
-    suggested_swaps: pick(x.suggested_swaps, SWAP_KEYS).slice(0, 2),
-    summary: clip(x.summary, 600),
-    ask_next: (Array.isArray(x.ask_next) ? x.ask_next : []).slice(0, 3).map((s) => clip(s, 160)),
-  };
-}
-
-// ---------------------------------------------------------------------------
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const action = String((req.query && req.query.do) || "");
@@ -283,14 +217,7 @@ export default async function handler(req, res) {
     const me = doctorDisplay(app);
 
     if (action === "me" && req.method === "GET") {
-      return res.status(200).json({ ok: true, doctor: me, faculty: !!app.faculty, aiReady: !!gatewayToken(req) });
-    }
-
-    if (action === "extract" && req.method === "POST") {
-      const text = clip(body(req).text, 6000);
-      if (text.length < 15) return res.status(400).json({ ok: false, message: "Please write a little more about what the patient eats." });
-      try { return res.status(200).json({ ok: true, extracted: await extract(req, text) }); }
-      catch (e) { console.error("[plate] llm", e.message); return res.status(502).json({ ok: false, message: "The helper could not read this just now. Tick the habits by hand below." }); }
+      return res.status(200).json({ ok: true, doctor: me, faculty: !!app.faculty });
     }
 
     if (action === "save" && req.method === "POST") {
@@ -312,8 +239,8 @@ export default async function handler(req, res) {
             weight_kg: num(b.weight_kg, 25, 300), height_cm: num(b.height_cm, 120, 220),
             diet: ["veg", "egg", "nonveg"].includes(b.diet) ? b.diet : "veg", kidney: calc.kidney,
             drugs: calc.drugs, flags: calc.flags, habits: calc.habits, swaps: calc.swaps,
-            story: clip(b.story, 6000) || null, transcript: clip(b.transcript, 8000) || null,
-            extracted: { ...(b.extracted && typeof b.extracted === "object" ? b.extracted : {}), doctor: display, calc: { bmi: calc.bmi, ref: calc.ref, safety: calc.safety } },
+            story: clip(b.story, 6000) || null,
+            extracted: { doctor: display, calc: { bmi: calc.bmi, ref: calc.ref, safety: calc.safety } },
             protein_low: calc.lo, protein_high: calc.hi, protein_per_meal: calc.meal,
             goal5_kg: calc.goal5, goal10_kg: calc.goal10,
             card_lang: LANGS.includes(b.card_lang) ? b.card_lang : "en",

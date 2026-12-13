@@ -59,10 +59,6 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 .btn.dark{background:var(--olive)}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .btn.big{width:100%;padding:15px;font-size:1.05rem}
-.ai{background:#f6f8f1;border:1px solid #dfe6c9;border-radius:12px;padding:14px;margin-top:12px;font-size:.92rem}
-.ai h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:6px}
-.ai ul{padding-left:18px}
-.ai .tr{color:var(--muted);font-size:.85rem;margin-top:8px;white-space:pre-wrap}
 .sum{position:sticky;top:14px}
 .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .big3 div{background:var(--cream);border-radius:12px;padding:10px;text-align:center}
@@ -149,10 +145,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
         <div class="card">
           <div class="step"><div class="n">2</div><h2>The food story</h2></div>
           <p class="hint" style="margin:0 0 10px">Ask: "Tell me what you ate yesterday, from when you woke up." Note it in a few words.</p>
-          <div style="margin-top:12px"><label class="f" for="story">What the patient eats</label><textarea id="story" placeholder="e.g. 9 am two parathas and Irani chai; office lunch rice and salan; 3 chais with Osmania biscuits; biryani at 1 am after shift"></textarea>
-            <button class="btn alt" id="readBtn" style="margin-top:8px">Read my notes</button></div>
-          <div class="ai" id="ai" style="display:none"></div>
-          <div class="err" id="aiErr"></div>
+          <div style="margin-top:12px"><label class="f" for="story">What the patient eats</label><textarea id="story" placeholder="e.g. 9 am two parathas and Irani chai; office lunch rice and salan; 3 chais with Osmania biscuits; biryani at 1 am after shift"></textarea></div>
         </div>
 
         <div class="card">
@@ -221,7 +214,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 <script>
 (function(){
   var P=window.PLATE, $=function(i){return document.getElementById(i)};
-  var S={sex:null,diet:null,kidney:"unknown",lang:"en",habits:[],swaps:[],drugs:[],flags:[],extracted:null,transcript:"",manualSwaps:false};
+  var S={sex:null,diet:null,kidney:"unknown",lang:"en",habits:[],swaps:[],drugs:[],flags:[],manualSwaps:false};
   var DRUGS=[["insulin","Insulin"],["sulfonylurea","Sulfonylurea (glimepiride, gliclazide)"],["sglt2","SGLT2 inhibitor (dapagliflozin, empagliflozin)"],["glp1","GLP-1 or GIP/GLP-1 medicine"],["metformin","Metformin"],["steroid","Steroid"],["antipsychotic","Antipsychotic"],["antidepressant","Antidepressant"],["antiepileptic","Antiepileptic"],["other_weight_gain","Other weight-gaining medicine"]];
   var FLAGS=[["binge","Loss-of-control eating"],["guilt","Guilt or shame after eating"],["restriction","Cuts out whole food groups or skips meals"],["purging","Vomiting or laxatives after eating"],["pregnancy","Pregnant"],["breastfeeding","Breastfeeding"],["low_mood","Low mood"]];
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
@@ -249,9 +242,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
   ["pWt","pHt","pAge"].forEach(function(id){$(id).addEventListener("input",draw)});
 
   function suggested(){
-    var src=(S.extracted&&S.extracted.suggested_swaps&&S.extracted.suggested_swaps.length)?S.extracted.suggested_swaps.filter(function(k){return S.habits.indexOf(k)>=0}):[];
-    var rest=S.habits.slice().sort(function(a,b){return pr(b)-pr(a)});
-    return uniq(src.concat(rest)).slice(0,2);
+    return S.habits.slice().sort(function(a,b){return pr(b)-pr(a)}).slice(0,2);
   }
   function pr(k){var s=P.SWAPS.filter(function(x){return x.key===k})[0];return s?s.priority:0}
   function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i})}
@@ -295,32 +286,6 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
     $("sumBody").innerHTML=h;
   }
 
-  // ---------- AI: show and apply what was heard ----------
-  function applyExtract(x,transcript){
-    S.extracted=x;if(transcript)S.transcript=transcript;
-    if(!x){return}
-    if(x.habits&&x.habits.length){S.habits=uniq(S.habits.concat(x.habits));setChecks("habits",S.habits)}
-    if(x.drugs&&x.drugs.length){S.drugs=uniq(S.drugs.concat(x.drugs));setChecks("drugs",S.drugs)}
-    if(x.flags&&x.flags.length){S.flags=uniq(S.flags.concat(x.flags));setChecks("flags",S.flags)}
-    if(x.diet&&!S.diet){S.diet=x.diet;var g=document.querySelector('.seg[data-name="diet"]');[].slice.call(g.children).forEach(function(b){b.classList.toggle("on",b.dataset.v===x.diet)})}
-    S.manualSwaps=false;autoSwaps();drawSwaps();draw();
-    var h='<h3>What we heard</h3>';
-    if(x.summary)h+='<p>'+esc(x.summary)+'</p>';
-    if(x.meals&&x.meals.length)h+='<ul style="margin-top:6px">'+x.meals.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul>';
-    var bits=[];if(x.chai_per_day!=null)bits.push("Chai: "+x.chai_per_day+" a day");if(x.protein_estimate_g!=null)bits.push("Protein now: about "+x.protein_estimate_g+" g a day");if(x.style)bits.push(x.style==="rule"?"Likes fixed rules":"Likes counting");
-    if(bits.length)h+='<p style="margin-top:6px"><b>'+esc(bits.join(" · "))+'</b></p>';
-    if(x.ask_next&&x.ask_next.length)h+='<h3 style="margin-top:10px">Still ask</h3><ul>'+x.ask_next.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul>';
-    h+='<p class="hint">Habits, medicines and warnings below have been ticked from this. Please check them.</p>';
-    $("ai").innerHTML=h;$("ai").style.display="block";
-  }
-  function aiError(m){$("aiErr").textContent=m;$("aiErr").style.display="block"}
-
-  $("readBtn").addEventListener("click",function(e){e.preventDefault();var t=$("story").value.trim();$("aiErr").style.display="none";
-    if(t.length<15){aiError("Please write a little more about what the patient eats.");return}
-    var b=this;b.disabled=true;b.textContent="Reading…";
-    api("extract",{text:t}).then(function(j){b.disabled=false;b.textContent="Read my notes";if(j.ok)applyExtract(j.extracted);else aiError(j.message||"Could not read the notes. Tick the habits by hand.")});
-  });
-
   // ---------- save ----------
   var lastPatient=null;
   $("saveBtn").addEventListener("click",function(e){e.preventDefault();$("saveErr").style.display="none";
@@ -329,7 +294,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
     if(S.swaps.length!==2){showErr("Please pick exactly two swaps.");return}
     var b=this;b.disabled=true;b.textContent="Making the card…";
     var data={patient_label:$("pName").value,patient_phone:$("pPhone").value,age:$("pAge").value,sex:S.sex,weight_kg:$("pWt").value,height_cm:$("pHt").value,diet:S.diet,kidney:S.kidney,
-      drugs:S.drugs,flags:S.flags,habits:S.habits,swaps:S.swaps,story:$("story").value,transcript:S.transcript,extracted:S.extracted,card_lang:S.lang,
+      drugs:S.drugs,flags:S.flags,habits:S.habits,swaps:S.swaps,story:$("story").value,card_lang:S.lang,
       doctor_name:$("dName").value,doctor_clinic:$("dClinic").value,doctor_phone:$("dPhone").value,doctor_note:$("dNote").value};
     api("save",data).then(function(j){b.disabled=false;b.textContent="Make the patient's card";
       if(!j.ok){showErr(j.message||"Could not make the card. Please try again.");return}
@@ -356,10 +321,10 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
   $("copyBtn").addEventListener("click",function(){var t=$("doneLink").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$("copyBtn").textContent="Copied"}).catch(function(){prompt("Copy this link",t)})});
   $("againBtn").addEventListener("click",function(){
     ["pName","pPhone","pAge","pWt","pHt","story"].forEach(function(i){$(i).value=""});$("dNote").value="";
-    S.habits=[];S.swaps=[];S.drugs=[];S.flags=[];S.extracted=null;S.transcript="";S.diet=null;S.sex=null;S.manualSwaps=false;
+    S.habits=[];S.swaps=[];S.drugs=[];S.flags=[];S.diet=null;S.sex=null;S.manualSwaps=false;
     setChecks("habits",[]);setChecks("drugs",[]);setChecks("flags",[]);
     [].slice.call(document.querySelectorAll('.seg[data-name="diet"] button,.seg[data-name="sex"] button')).forEach(function(b){b.classList.remove("on")});
-    $("ai").style.display="none";$("done").style.display="none";drawSwaps();draw();window.scrollTo(0,0);
+    $("done").style.display="none";drawSwaps();draw();window.scrollTo(0,0);
   });
 
   // ---------- my patients ----------
