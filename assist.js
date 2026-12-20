@@ -128,6 +128,7 @@ function noMatch(qtext){
 var fab,panel,body,inp,openState=false;
 function build(){
   fab=h('button','cx-fab');
+  fab.setAttribute('aria-label','Ask about the course');
   fab.setAttribute('aria-expanded','false');
   fab.setAttribute('aria-controls','cxPanel');
   fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.2-2.9A8 8 0 1 1 21 12z" stroke-linejoin="round"/><path d="M8.5 10.5h7M8.5 13.5h4.5" stroke-linecap="round"/></svg><span>Questions? Ask here</span>';
